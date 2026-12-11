@@ -196,8 +196,9 @@ class TestBookingsAndCancellationAPI:
         ).data
 
         # Simulate event start time passing
+        upcoming_event.refresh_from_db()
         upcoming_event.date_time = timezone.now() - timedelta(minutes=1)
-        upcoming_event.save()
+        upcoming_event.save(update_fields=["date_time"])
 
         late_cancel = alice_client.post(f"/api/bookings/{booking['id']}/cancel")
         assert late_cancel.status_code == status.HTTP_400_BAD_REQUEST
