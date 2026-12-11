@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from .models import Event
 from .serializers import AddSeatsSerializer, EventSerializer
+from .services import filter_events
 
 
 class EventListCreateView(APIView):
@@ -45,6 +46,20 @@ class EventDetailView(APIView):
     def get(self, request, pk):
         event = get_object_or_404(Event, pk=pk)
         return Response(EventSerializer(event).data, status=status.HTTP_200_OK)
+
+
+class EventSearchView(APIView):
+    """Search upcoming events by name, venue, category, date range, and price range."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        include_past = (
+            request.query_params.get("include_past", "").lower() == "true"
+            and request.user.is_staff
+        )
+        queryset = filter_events(request.query_params, include_past=include_past)
+        return Response(EventSerializer(queryset, many=True).data, status=status.HTTP_200_OK)
 
     def put(self, request, pk):
         event = get_object_or_404(Event, pk=pk)
@@ -84,3 +99,17 @@ class AddSeatsView(APIView):
             event.refresh_from_db()
 
         return Response(EventSerializer(event).data, status=status.HTTP_200_OK)
+
+
+class EventSearchView(APIView):
+    """Search upcoming events by name, venue, category, date range, and price range."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        include_past = (
+            request.query_params.get("include_past", "").lower() == "true"
+            and request.user.is_staff
+        )
+        queryset = filter_events(request.query_params, include_past=include_past)
+        return Response(EventSerializer(queryset, many=True).data, status=status.HTTP_200_OK)
