@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { categoriesApi, eventsApi } from '../api/client';
 import BookingModal from '../components/BookingModal';
 import EventCard from '../components/EventCard';
+import { CornerLeaf } from '../components/LeafAccent';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
 export default function ExploreEventsPage({ onNavigateBookings, onOpenDetails, onToast }) {
@@ -133,10 +134,12 @@ export default function ExploreEventsPage({ onNavigateBookings, onOpenDetails, o
           </p>
         </div>
 
-        <form
-          onSubmit={handleSearch}
-          className="bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md"
-        >
+        <div className="relative">
+          <CornerLeaf />
+          <form
+            onSubmit={handleSearch}
+            className="relative z-10 bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md"
+          >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
             <label className="md:col-span-5 flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-secondary-text">Event name</span>
@@ -249,7 +252,8 @@ export default function ExploreEventsPage({ onNavigateBookings, onOpenDetails, o
               </select>
             </label>
           </div>
-        </form>
+          </form>
+        </div>
       </section>
 
       {/* Category Chips */}

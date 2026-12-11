@@ -7,6 +7,7 @@ import {
   isEventBookable,
 } from '../utils/formatters';
 import BookingModal from '../components/BookingModal';
+import { CornerLeaf } from '../components/LeafAccent';
 
 export default function EventDetailsPage({ event, onBack, onBooked, onNavigateBookings, onToast }) {
   const [saved, setSaved] = useState(false);
@@ -73,7 +74,9 @@ export default function EventDetailsPage({ event, onBack, onBooked, onNavigateBo
       </div>
 
       {/* Hero Banner */}
-      <section className="bg-pure-white border border-subtle-green-grey rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div className="relative">
+        <CornerLeaf />
+        <section className="relative z-10 bg-pure-white border border-subtle-green-grey rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <div className="lg:col-span-6 bg-soft-mint min-h-[280px]">
           <img
             src={getEventImage(event)}
@@ -177,7 +180,8 @@ export default function EventDetailsPage({ event, onBack, onBooked, onNavigateBo
             )}
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* About & Schedule */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">

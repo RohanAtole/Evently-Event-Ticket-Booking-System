@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AuthModal from './components/AuthModal';
+import { CornerLeaf, LeafMark } from './components/LeafAccent';
 import Navbar from './components/Navbar';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AdminDashboardPage from './pages/AdminDashboardPage';
@@ -44,7 +45,7 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-warm-ivory text-primary-text">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-warm-ivory text-primary-text">
       <Navbar activePage={page} onNavigate={setPage} onOpenAuth={openAuth} />
 
       {toast && (
@@ -96,31 +97,11 @@ function AppShell() {
       </div>
 
       <footer className="relative overflow-hidden border-t border-subtle-green-grey bg-pure-white py-gutter-lg px-gutter-md sm:px-gutter-lg mt-auto">
-        <svg
-          viewBox="0 0 60 72"
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none select-none hidden sm:block absolute -bottom-3 right-6 w-[44px] h-[52px] z-0"
-        >
-          <path
-            d="M54 4C26 6 8 26 4 54C3 62 9 68 18 68C44 68 58 46 58 16C58 9 56 5 54 4Z"
-            fill="#C9F5D8"
-          />
-        </svg>
+        <CornerLeaf className="hidden sm:block -bottom-3 right-6 w-[44px] h-[52px]" />
         <div className="relative z-10 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-secondary-text">
           <span className="inline-flex items-center">
             <span className="font-headline text-title-md text-primary-text">evently.</span>
-            <svg
-              viewBox="0 0 20 24"
-              fill="none"
-              aria-hidden="true"
-              className="w-3 h-3.5 ml-0.5 -mt-2 shrink-0 pointer-events-none"
-            >
-              <path
-                d="M18 2C9 3 3 10 2 18C2 20 4 22 7 22C14 22 19 15 19 6C19 4 19 3 18 2Z"
-                fill="#45A77A"
-              />
-            </svg>
+            <LeafMark className="w-3 h-3.5 ml-0.5 -mt-2" />
           </span>
           <span>© 2026 evently. All rights reserved.</span>
         </div>

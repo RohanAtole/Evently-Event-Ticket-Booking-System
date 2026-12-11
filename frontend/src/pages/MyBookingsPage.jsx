@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bookingsApi } from '../api/client';
 import DigitalTicketModal from '../components/DigitalTicketModal';
+import { CornerLeaf } from '../components/LeafAccent';
 import { formatEventDate, formatPrice, getEventImage } from '../utils/formatters';
 
 export default function MyBookingsPage({ onExploreEvents, onToast }) {
@@ -84,7 +85,9 @@ export default function MyBookingsPage({ onExploreEvents, onToast }) {
       </div>
 
       {/* Tabs + Search */}
-      <section className="bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+      <div className="relative">
+        <CornerLeaf className="hidden sm:block -top-4 -right-3 w-[50px] h-[64px]" />
+        <section className="relative z-10 bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
         <div className="inline-flex items-center gap-gutter-xs bg-warm-ivory border border-subtle-green-grey rounded-full p-gutter-xs self-start">
           {[
             { id: 'all', label: `All (${counts.all})` },
@@ -118,7 +121,8 @@ export default function MyBookingsPage({ onExploreEvents, onToast }) {
             className="w-full sm:w-72 rounded-md border border-subtle-green-grey bg-warm-ivory pl-10 pr-gutter-md py-gutter-xs text-body-sm"
           />
         </div>
-      </section>
+        </section>
+      </div>
 
       {error && (
         <p role="alert" className="text-body-sm font-label text-light-error bg-red-50 border border-red-200 rounded-xl p-gutter-md">

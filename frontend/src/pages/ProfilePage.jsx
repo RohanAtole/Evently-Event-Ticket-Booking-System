@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { authApi } from '../api/client';
+import { CornerLeaf } from '../components/LeafAccent';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProfilePage({ onToast }) {
@@ -66,7 +67,9 @@ export default function ProfilePage({ onToast }) {
       </div>
 
       {/* Account Badge Card */}
-      <section className="bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div className="relative">
+        <CornerLeaf className="hidden sm:block -top-4 -right-3 w-[52px] h-[66px]" />
+        <section className="relative z-10 bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-md">
           <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-deep-forest-green text-on-deep-forest-green font-headline text-headline-sm">
             {(user?.full_name || user?.username || 'E').charAt(0).toUpperCase()}
@@ -81,7 +84,8 @@ export default function ProfilePage({ onToast }) {
         <span className="self-start sm:self-auto px-gutter-md py-gutter-xs rounded-full bg-vibrant-lime text-on-vibrant-lime font-label text-label-sm">
           {user?.is_admin ? 'Administrator' : 'Verified Customer'}
         </span>
-      </section>
+        </section>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
         {/* Edit Profile */}

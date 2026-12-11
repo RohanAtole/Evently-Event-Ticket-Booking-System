@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { authApi, bookingsApi, categoriesApi, eventsApi } from '../api/client';
 import AddSeatsModal from '../components/AddSeatsModal';
 import EventFormModal from '../components/EventFormModal';
+import { CornerLeaf } from '../components/LeafAccent';
 import { downloadCsv } from '../utils/csv';
 import { capitalizeCategory, formatEventDate, formatPrice } from '../utils/formatters';
 
@@ -256,9 +257,10 @@ export default function AdminDashboardPage({ onToast }) {
           </nav>
         </div>
 
-        <div className="hidden lg:flex bg-soft-mint border border-subtle-green-grey rounded-lg p-gutter-md flex-col gap-gutter-xs">
-          <span className="font-label text-label-sm text-secondary-text">Database Status</span>
-          <span className="font-label text-label-md text-deep-forest-green">
+        <div className="hidden lg:flex relative overflow-hidden bg-soft-mint border border-subtle-green-grey rounded-lg p-gutter-md flex-col gap-gutter-xs">
+          <CornerLeaf className="-bottom-3 -right-2 w-[48px] h-[60px]" />
+          <span className="relative z-10 font-label text-label-sm text-secondary-text">Database Status</span>
+          <span className="relative z-10 font-label text-label-md text-deep-forest-green">
             SQLite Connected • Live
           </span>
         </div>
