@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import AuthModal from './components/AuthModal';
+import Navbar from './components/Navbar';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import ExploreEventsPage from './pages/ExploreEventsPage';
+import LandingPage from './pages/LandingPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+
+function AppShell() {
+  const { user, loading } = useAuth();
+  const [page, setPage] = useState('explore');
+  const [authModal, setAuthModal] = useState({ open: false, mode: 'login' });
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Reset non-admin users away from admin page on logout/switch
+  useEffect(() => {
+    if (!user) {
+      setPage('explore');
+    } else if (page === 'admin' && !user.is_admin) {
+      setPage('explore');
+    }
+  }, [user, page]);
+
+  const openAuth = (mode = 'login') => setAuthModal({ open: true, mode });
+
+  return (
+    <div className="min-h-screen flex flex-col bg-warm-ivory text-primary-text">
+      <Navbar activePage={page} onNavigate={setPage} onOpenAuth={openAuth} />
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 bg-deep-forest-green text-on-deep-forest-green px-gutter-lg py-gutter-sm rounded-full shadow-lg font-label text-label-md flex items-center gap-gutter-sm"
+        >
+          <span className="material-symbols-outlined text-vibrant-lime text-title-md" aria-hidden="true">
+            check_circle
+          </span>
+          <span>{toast}</span>
+        </div>
+      )}
+
+      <div className="flex-1 flex flex-col">
+        {loading ? (
+          <div className="flex-1 flex items-center justify-center p-gutter-xl">
+            <span className="font-label text-label-lg text-secondary-text">Loading Evently...</span>
+          </div>
+        ) : !user ? (
+          <LandingPage onOpenAuth={openAuth} />
+        ) : page === 'bookings' ? (
+          <MyBookingsPage
+            onExploreEvents={() => setPage('explore')}
+            onToast={(msg) => setToast(msg)}
+          />
+        ) : page === 'admin' && user.is_admin ? (
+          <AdminDashboardPage onToast={(msg) => setToast(msg)} />
+        ) : (
+          <ExploreEventsPage
+            onNavigateBookings={() => setPage('bookings')}
+            onToast={(msg) => setToast(msg)}
+          />
+        )}
+      </div>
+
+      <footer className="border-t border-subtle-green-grey bg-pure-white py-gutter-lg px-gutter-md sm:px-gutter-lg mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-secondary-text">
+          <span className="font-headline text-title-md text-primary-text">evently.</span>
+          <span>Event Ticket Booking System • Django + SQLite + JWT + React + Tailwind</span>
+        </div>
+      </footer>
+
+      <AuthModal
+        isOpen={authModal.open}
+        initialMode={authModal.mode}
+        onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
+  );
+}
