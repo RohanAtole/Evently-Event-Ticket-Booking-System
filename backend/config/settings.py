@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 import os
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -94,7 +95,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 # Set DB_ENGINE=mysql in backend/.env to use MySQL 8.0 (visible in MySQL Workbench).
 
-DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').lower()
+TESTING = 'pytest' in sys.modules
+DB_ENGINE = 'sqlite' if TESTING else os.environ.get('DB_ENGINE', 'sqlite').lower()
 
 if DB_ENGINE == 'mysql':
     DATABASES = {
