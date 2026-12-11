@@ -205,3 +205,21 @@ class TestBookingsAndCancellationAPI:
 
         upcoming_event.refresh_from_db()
         assert upcoming_event.seats_available == 8
+
+    def test_admin_all_bookings_endpoint_requires_admin(self, user_alice, upcoming_event):
+        admin_user = User.objects.create_user(
+            username="admin_bookings",
+            email="admin_b@evently.in",
+            password="AdminPass123!",
+            is_staff=True,
+        )
+        alice_client = _auth_client(user_alice)
+        alice_client.post(f"/api/events/{upcoming_event.id}/book", {"tickets": 2}, format="json")
+
+        assert alice_client.get("/api/bookings/all").status_code == status.HTTP_403_FORBIDDEN
+
+        admin_client = _auth_client(admin_user)
+        res = admin_client.get("/api/bookings/all")
+        assert res.status_code == status.HTTP_200_OK
+        assert len(res.data) == 1
+        assert res.data[0]["username"] == "alice"

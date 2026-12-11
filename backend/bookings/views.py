@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -42,3 +42,13 @@ class CancelBookingView(APIView):
     def post(self, request, pk):
         booking = cancel_booking(user=request.user, booking_id=pk)
         return Response(BookingSerializer(booking).data, status=status.HTTP_200_OK)
+
+
+class AdminAllBookingsView(APIView):
+    """Return all bookings across the platform for admin overview."""
+
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def get(self, request):
+        bookings = Booking.objects.all().select_related("event", "user")
+        return Response(BookingSerializer(bookings, many=True).data, status=status.HTTP_200_OK)
