@@ -11,6 +11,7 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
   const [paymentMode, setPaymentMode] = useState('razorpay'); // 'razorpay' | 'direct'
   const [attendeeName, setAttendeeName] = useState(user?.full_name || user?.username || '');
   const [attendeeEmail, setAttendeeEmail] = useState(user?.email || '');
+  const [attendeeContact, setAttendeeContact] = useState('9999999999');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -46,6 +47,7 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
         prefill: {
           name: attendeeName,
           email: attendeeEmail,
+          contact: attendeeContact,
         },
         theme: {
           color: '#064E3B',
@@ -198,6 +200,17 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
                   className="rounded-md border border-subtle-green-grey bg-pure-white px-gutter-md py-gutter-xs text-body-sm"
                 />
               </label>
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm text-secondary-text">Mobile Number</span>
+                <input
+                  required
+                  type="tel"
+                  value={attendeeContact}
+                  onChange={(e) => setAttendeeContact(e.target.value)}
+                  placeholder="9999999999"
+                  className="rounded-md border border-subtle-green-grey bg-pure-white px-gutter-md py-gutter-xs text-body-sm tabular-nums"
+                />
+              </label>
             </div>
 
             {/* Payment Method Section */}
@@ -228,7 +241,11 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
                     </span>
                   </div>
                   <p className="font-body text-body-sm text-secondary-text">
-                    Secured by server-side Razorpay Order &amp; HMAC signature verification.
+                    Test Mode does not send real SMS OTPs. Use UPI{' '}
+                    <code className="px-1 py-0.5 rounded bg-pure-white border border-subtle-green-grey">
+                      success@razorpay
+                    </code>{' '}
+                    or any 6-digit OTP (e.g. <code>123456</code>) on the mock bank page.
                   </p>
                 </div>
               </label>
