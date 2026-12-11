@@ -98,7 +98,7 @@ function AppShell() {
       <footer className="border-t border-subtle-green-grey bg-pure-white py-gutter-lg px-gutter-md sm:px-gutter-lg mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-secondary-text">
           <span className="font-headline text-title-md text-primary-text">evently.</span>
-          <span>Event Ticket Booking System • Django + SQLite + JWT + React + Tailwind</span>
+          <span>© 2026 evently. All rights reserved.</span>
         </div>
       </footer>
 
