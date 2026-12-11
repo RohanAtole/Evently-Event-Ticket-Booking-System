@@ -5,21 +5,21 @@ export default function LandingPage({ onOpenAuth }) {
       category: 'Conference',
       venue: 'JW Marriott Convention, Pune',
       price: '₹499',
-      img: 'https://lh3.googleusercontent.com/aida/ALJJyrAFPMOX04JKpK_eUGIF7jHtZJA3sX54obDbRxmHhJZPoEgLKtKgr3qI5P3OzL6jJsVHhlhGqMPCm6xgTCR5LLZYgJcmH0uOPUf2Nll667dbdOEIewDfJTDerYKGmt3DWkSeLe_QBm7QZ87uDcC4q254k7jZPe7xbwSiCT1cjqYBPZZxEmP87SsUiFBL6PsNunZiSpAQ52AdQxsW-dLDPWCOxfh0_ldsrY1q5eV3NOjixJGN7CzXctubUmHE',
+      img: '/art/conference.svg',
     },
     {
       title: 'Live Music Festival',
       category: 'Concert',
       venue: 'Mahalaxmi Lawns, Mumbai',
       price: '₹799',
-      img: 'https://lh3.googleusercontent.com/aida/ALJJyrDBYLRU8lHcuZM5d1iv2DKKpDntpSO5Ei-XMV4OpTWzTptwAdTDxYc14MGgXhVvsq87IcAYC73SHXCUH-JeWpvtjcRiVVW3bHpnAO6BLBYiywpXOpTX3Nh6ttRevx719Uy93Ilmrycl0ry8yP_lAJpxrWsbD_gqECEyiaht7N3y6D7lOS1G8ZM0xz97llMg2ZMTv8uZj4T4KZW-dsmZIqm-wH_WEZJRF4tJihJQkMp-BShQWG-GgDNB_RuU8k4',
+      img: '/art/concert.svg',
     },
     {
       title: 'Startup Connect India',
       category: 'Conference',
       venue: 'The Mills Courtyard, Pune',
       price: '₹999',
-      img: 'https://lh3.googleusercontent.com/aida/ALJJyrADKFY-QTlThzY7XgT8OTNHIGoCrbGYYUuixKjNbIq0VhYlzkM7rajGo4lnmnXYNVKqSskCv5q6XHxz_TBACc7GiImKI5tQn2oDdomBfOIOmyd9AJUFI8I8nvzwImFsDi27ouMcaJ_haIqVI8h6gg2xxc0LUb2Y8J6UGq_qyAJFBlQx3mtuj_7tkBfIsYxnAiADvnQP3GqvEJwhYWpUheGJHJhOz-B2ar4iqb7XvIa7j8Xpb-Ig5vKGxXYK3wQ1',
+      img: '/art/workshop.svg',
     },
   ];
 
@@ -79,8 +79,8 @@ export default function LandingPage({ onOpenAuth }) {
           <div className="lg:col-span-6">
             <div className="relative rounded-xl overflow-hidden border border-subtle-green-grey shadow-lg bg-pure-white">
               <img
-                src="https://lh3.googleusercontent.com/aida/ALJJyrDJlloZXi1xAbBetBtXG81CkOFb8Y3a8pluPXMFjznknDSsiU8AmAK3znQ-hn80rImjbVXUDG3mDEgHjc-NvNQ9EWsdv1d_T-TpWQgy0uFsOKkZS_4ym_NtcTrMi7U4V35vIZGDWrZWfFnPb6qBzxCE1L1ljC6Ub8HtEMcdmDbU1_XXb5iS8-D7MBeEMqOu2TrVIBPFeGTczq2vMm5NFgffiLmMB2xRlxnLglP-lmPCVRvjHYaufw"
-                alt="Outdoor live music festival and cultural gathering at golden hour"
+                src="/art/hero.svg"
+                alt="Evently digital pass and live stage illustration"
                 className="w-full h-[380px] object-cover"
               />
               <div className="absolute bottom-4 left-4 right-4 bg-pure-white/95 backdrop-blur rounded-xl p-gutter-md border border-subtle-green-grey flex items-center justify-between gap-gutter-md">

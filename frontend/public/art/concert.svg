@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#123F32"/>
+  <polygon points="400,20 120,450 680,450" fill="#064E3B" fill-opacity="0.8"/>
+  <polygon points="400,20 260,450 540,450" fill="#B9F75B" fill-opacity="0.2"/>
+  <circle cx="400" cy="160" r="56" fill="#B9F75B" fill-opacity="0.9"/>
+  <circle cx="400" cy="160" r="88" stroke="#B9F75B" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="8 8"/>
+  <g stroke="#F2FFF8" stroke-linecap="round" stroke-width="8" opacity="0.85">
+    <line x1="200" y1="360" x2="200" y2="290"/>
+    <line x1="240" y1="360" x2="240" y2="245"/>
+    <line x1="280" y1="360" x2="280" y2="275"/>
+    <line x1="320" y1="360" x2="320" y2="220"/>
+    <line x1="360" y1="360" x2="360" y2="260"/>
+    <line x1="400" y1="360" x2="400" y2="210"/>
+    <line x1="440" y1="360" x2="440" y2="255"/>
+    <line x1="480" y1="360" x2="480" y2="230"/>
+    <line x1="520" y1="360" x2="520" y2="280"/>
+    <line x1="560" y1="360" x2="560" y2="250"/>
+    <line x1="600" y1="360" x2="600" y2="305"/>
+  </g>
+</svg>
