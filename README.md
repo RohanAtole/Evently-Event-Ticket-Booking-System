@@ -1,12 +1,12 @@
 # evently. — Event Ticket Booking System (TDD Kata)
 
-A full-stack **Event Ticket Booking System** built with **Python (Django + Django REST Framework + SimpleJWT + SQLite)** and **React + Vite + Tailwind CSS**, following **Test-Driven Development (Red–Green–Refactor)**, SOLID architecture, and the Evently design system.
+A full-stack **Event Ticket Booking System** built with **Python (Django 5.2 + Django REST Framework + SimpleJWT + MySQL 8.0 / SQLite)** and **React + Vite + Tailwind CSS**, following **Test-Driven Development (Red–Green–Refactor)**, SOLID architecture, and the Evently design system.
 
 ---
 
 ## Key Features
 
-### Backend REST API (Django + DRF + SQLite + JWT)
+### Backend REST API (Django + DRF + MySQL / SQLite + JWT)
 - **JWT Authentication, Profile & User Management**:
   - `POST /api/auth/register`, `POST /api/auth/login` (supports username or email).
   - `GET /api/auth/me`, `PATCH /api/auth/me` (edit profile), and `POST /api/auth/change-password`.
@@ -79,7 +79,7 @@ Event Ticket Booking Project/
 
 ### 1. Backend Setup (Django + SQLite)
 
-Copy `backend/.env.example` to `backend/.env` and set your Razorpay test keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; never commit `.env`).
+Copy `backend/.env.example` to `backend/.env` and set your Razorpay test keys and MySQL credentials (`DB_ENGINE=mysql`, `DB_NAME=evently_db`, `DB_USER`, `DB_PASSWORD`; never commit `.env`). Ensure the `evently_db` schema exists in MySQL (`CREATE DATABASE IF NOT EXISTS evently_db CHARACTER SET utf8mb4;`).
 
 ```powershell
 cd backend

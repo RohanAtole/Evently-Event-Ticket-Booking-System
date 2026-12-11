@@ -261,7 +261,7 @@ export default function AdminDashboardPage({ onToast }) {
           <CornerLeaf className="-bottom-3 -right-2 w-[48px] h-[60px]" />
           <span className="relative z-10 font-label text-label-sm text-secondary-text">Database Status</span>
           <span className="relative z-10 font-label text-label-md text-deep-forest-green">
-            SQLite Connected • Live
+            MySQL 8.0 • Live
           </span>
         </div>
       </aside>

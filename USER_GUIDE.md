@@ -8,7 +8,7 @@ This guide explains how to run and operate the **Evently** Event Ticket Booking 
 
 Evently has two parts that run together locally:
 
-1. **Backend API & SQLite Database (`backend/`)** — Django + DRF + JWT on `http://127.0.0.1:8000`
+1. **Backend API & MySQL Database (`backend/`)** — Django + DRF + JWT + MySQL 8.0 (`evently_db`) on `http://127.0.0.1:8000`
 2. **Frontend Web App (`frontend/`)** — React + Vite + Tailwind CSS on `http://localhost:5173`
 
 ### Terminal 1 — Start the Backend (using the virtual environment)
@@ -32,7 +32,7 @@ npm run dev
 
 ## 2. All User Login Credentials
 
-Running `seed_evently` creates two ready-to-use accounts in `backend/db.sqlite3`:
+Running `seed_evently` creates two ready-to-use accounts in the active database (`evently_db` on MySQL when `DB_ENGINE=mysql`):
 
 | Role | Username | Email | Password | Quick Login Button in UI |
 | :--- | :--- | :--- | :--- | :--- |
@@ -135,4 +135,4 @@ When logged in as `admin`, an **Admin Portal** tab appears in the top navigation
 
 - **`ModuleNotFoundError: No module named 'corsheaders'`**: You ran global `python` instead of `backend\.venv`. Always run `.\.venv\Scripts\python.exe manage.py ...` from `backend\`.
 - **Opening `http://127.0.0.1:8000` shows JSON instead of the UI**: Port `8000` is the Django API server. Start `npm run dev` in `frontend/` and open **`http://localhost:5173`**.
-- **Reset / Re-seed Demo Data**: Stop the backend, delete `backend/db.sqlite3`, and re-run `migrate` + `seed_evently`.
+- **Reset / Re-seed Demo Data**: In MySQL Workbench (or CLI), drop/recreate `evently_db` (`CREATE DATABASE evently_db CHARACTER SET utf8mb4;`) and re-run `migrate` + `seed_evently`.
