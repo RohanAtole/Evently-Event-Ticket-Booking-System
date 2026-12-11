@@ -1,13 +1,15 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import EventCard from './components/EventCard';
 import AuthModal from './components/AuthModal';
+import BookingModal from './components/BookingModal';
+import EventCard from './components/EventCard';
 import { AuthProvider } from './context/AuthContext';
 
 describe('EventCard component', () => {
-  it('enables Book button for upcoming event with seats available', () => {
+  it('enables Book button and triggers Details callback for upcoming event', () => {
     const futureIso = new Date(Date.now() + 86400000).toISOString();
     const onBook = vi.fn();
+    const onViewDetails = vi.fn();
     render(
       <EventCard
         event={{
@@ -22,6 +24,7 @@ describe('EventCard component', () => {
           is_featured: true,
         }}
         onBook={onBook}
+        onViewDetails={onViewDetails}
       />
     );
 
@@ -29,6 +32,9 @@ describe('EventCard component', () => {
     expect(bookBtn).toBeEnabled();
     fireEvent.click(bookBtn);
     expect(onBook).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Details/i }));
+    expect(onViewDetails).toHaveBeenCalledTimes(1);
   });
 
   it('disables Book button when event is sold out', () => {
@@ -88,5 +94,35 @@ describe('AuthModal component', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Register' }));
     expect(screen.getByText('Create your account')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('ananya@evently.in')).toBeInTheDocument();
+  });
+});
+
+describe('BookingModal 2-step checkout flow', () => {
+  it('advances from ticket selection to checkout summary with live total', () => {
+    const futureIso = new Date(Date.now() + 86400000).toISOString();
+    render(
+      <AuthProvider>
+        <BookingModal
+          event={{
+            id: 1,
+            name: 'Pune Tech Summit 2026',
+            venue: 'JW Marriott, Pune',
+            date_time: futureIso,
+            ticket_price: '500.00',
+            seats_available: 10,
+          }}
+          onClose={vi.fn()}
+          onBooked={vi.fn()}
+          onViewBookings={vi.fn()}
+        />
+      </AuthProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase ticket count' }));
+    expect(screen.getByText('₹1,000')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Proceed to Checkout' }));
+    expect(screen.getByText(/Step 2 of 2/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Confirm Booking \(₹1,000\)/i })).toBeInTheDocument();
   });
 });

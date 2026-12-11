@@ -6,7 +6,7 @@ import {
   isEventBookable,
 } from '../utils/formatters';
 
-export default function EventCard({ event, onBook, featured = false }) {
+export default function EventCard({ event, onBook, onViewDetails, featured = false }) {
   const started = new Date(event.date_time) <= new Date();
   const soldOut = Number(event.seats_available) <= 0;
   const bookable = isEventBookable(event);
@@ -81,7 +81,7 @@ export default function EventCard({ event, onBook, featured = false }) {
           )}
         </div>
 
-        <div className="pt-gutter-md border-t border-subtle-green-grey flex items-center justify-between gap-gutter-md">
+        <div className="pt-gutter-md border-t border-subtle-green-grey flex items-center justify-between gap-gutter-sm">
           <div className="flex flex-col">
             <span className="font-label text-label-sm text-secondary-text">Ticket price</span>
             <span className="font-title text-title-lg text-primary-text tabular-nums">
@@ -89,21 +89,32 @@ export default function EventCard({ event, onBook, featured = false }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            disabled={!bookable}
-            onClick={() => onBook(event)}
-            className={`inline-flex items-center justify-center gap-gutter-xs rounded-full px-gutter-lg py-gutter-sm font-label text-label-md transition-colors ${
-              bookable
-                ? 'bg-deep-forest-green text-on-deep-forest-green hover:bg-dark-green'
-                : 'bg-subtle-green-grey text-secondary-text cursor-not-allowed'
-            }`}
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              {bookable ? 'confirmation_number' : 'block'}
-            </span>
-            <span>{disabledLabel}</span>
-          </button>
+          <div className="flex items-center gap-gutter-xs">
+            {onViewDetails && (
+              <button
+                type="button"
+                onClick={() => onViewDetails(event)}
+                className="rounded-full border border-subtle-green-grey bg-pure-white px-gutter-md py-gutter-sm font-label text-label-sm text-primary-text hover:bg-soft-mint transition-colors"
+              >
+                Details
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!bookable}
+              onClick={() => onBook(event)}
+              className={`inline-flex items-center justify-center gap-gutter-xs rounded-full px-gutter-lg py-gutter-sm font-label text-label-md transition-colors ${
+                bookable
+                  ? 'bg-deep-forest-green text-on-deep-forest-green hover:bg-dark-green'
+                  : 'bg-subtle-green-grey text-secondary-text cursor-not-allowed'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                {bookable ? 'confirmation_number' : 'block'}
+              </span>
+              <span>{disabledLabel}</span>
+            </button>
+          </div>
         </div>
       </div>
     </article>

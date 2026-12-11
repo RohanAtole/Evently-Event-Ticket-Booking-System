@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { categoriesApi } from '../api/client';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
 function toLocalDateTimeInput(iso) {
@@ -11,6 +12,9 @@ function toLocalDateTimeInput(iso) {
 
 export default function EventFormModal({ initialEvent, onClose, onSave }) {
   const isEditing = Boolean(initialEvent);
+  const [categoryOptions, setCategoryOptions] = useState(
+    CATEGORY_OPTIONS.filter((c) => c.value !== 'all')
+  );
   const [form, setForm] = useState({
     event_code: '',
     name: '',
@@ -25,6 +29,17 @@ export default function EventFormModal({ initialEvent, onClose, onSave }) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    categoriesApi
+      .list()
+      .then((cats) => {
+        if (cats.length > 0) {
+          setCategoryOptions(cats.map((c) => ({ value: c.slug, label: c.name })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (initialEvent) {
@@ -106,7 +121,7 @@ export default function EventFormModal({ initialEvent, onClose, onSave }) {
               onChange={(e) => setForm({ ...form, category: e.target.value })}
               className="rounded-md border border-subtle-green-grey bg-warm-ivory px-gutter-md py-gutter-sm text-body-sm"
             >
-              {CATEGORY_OPTIONS.filter((c) => c.value !== 'all').map((c) => (
+              {categoryOptions.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>

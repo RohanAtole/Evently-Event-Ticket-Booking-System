@@ -69,13 +69,25 @@ export default function DigitalTicketModal({ booking, onClose }) {
             </div>
           </dl>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full rounded-full bg-deep-forest-green text-on-deep-forest-green py-gutter-sm font-label text-label-md hover:bg-dark-green"
-          >
-            Done
-          </button>
+          <div className="flex gap-gutter-sm">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex-1 inline-flex items-center justify-center gap-gutter-xs rounded-full border border-subtle-green-grey py-gutter-sm font-label text-label-md text-primary-text hover:bg-soft-mint"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                download
+              </span>
+              <span>Print / Save</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-full bg-deep-forest-green text-on-deep-forest-green py-gutter-sm font-label text-label-md hover:bg-dark-green"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

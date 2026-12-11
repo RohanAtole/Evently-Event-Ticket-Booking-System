@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { eventsApi } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { formatEventDate, formatPrice } from '../utils/formatters';
 
-export default function BookingModal({ event, onClose, onBooked, onViewBookings }) {
-  const [tickets, setTickets] = useState(1);
+export default function BookingModal({ event, initialTickets = 1, onClose, onBooked, onViewBookings }) {
+  const { user } = useAuth();
+  const [step, setStep] = useState('select'); // 'select' | 'checkout' | 'result'
+  const [tickets, setTickets] = useState(initialTickets);
+  const [attendeeName, setAttendeeName] = useState(user?.full_name || user?.username || '');
+  const [attendeeEmail, setAttendeeEmail] = useState(user?.email || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -20,6 +25,7 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
     try {
       const booking = await eventsApi.book(event.id, tickets);
       setConfirmedBooking(booking);
+      setStep('result');
       onBooked(event.id, tickets, booking);
     } catch (err) {
       setError(err.message || 'Unable to complete booking.');
@@ -38,8 +44,12 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
       <div className="bg-pure-white border border-subtle-green-grey rounded-xl max-w-lg w-full p-gutter-lg sm:p-gutter-xl shadow-xl flex flex-col gap-gutter-lg">
         <div className="flex items-start justify-between gap-gutter-md">
           <div>
-            <span className="font-label text-label-sm text-deep-forest-green uppercase tracking-wide">
-              {confirmedBooking ? 'Booking Confirmed' : 'Select Tickets'}
+            <span className="font-label text-label-sm text-deep-forest-green uppercase tracking-wider">
+              {step === 'select'
+                ? 'Step 1 of 2 • Select Tickets'
+                : step === 'checkout'
+                  ? 'Step 2 of 2 • Checkout Summary'
+                  : 'Payment Successful • Booking Confirmed'}
             </span>
             <h2 id="booking-modal-title" className="font-headline text-headline-sm text-primary-text">
               {event.name}
@@ -57,7 +67,7 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
           </button>
         </div>
 
-        {confirmedBooking ? (
+        {step === 'result' && confirmedBooking ? (
           <div className="flex flex-col gap-gutter-md">
             <div className="bg-soft-mint border border-subtle-green-grey rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between">
@@ -97,8 +107,75 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
               </button>
             </div>
           </div>
-        ) : (
+        ) : step === 'checkout' ? (
           <form onSubmit={handleConfirm} className="flex flex-col gap-gutter-md">
+            <div className="bg-warm-ivory border border-subtle-green-grey rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+              <p className="font-label text-label-sm text-secondary-text uppercase">Attendee Details</p>
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm text-secondary-text">Attendee Name</span>
+                <input
+                  required
+                  value={attendeeName}
+                  onChange={(e) => setAttendeeName(e.target.value)}
+                  className="rounded-md border border-subtle-green-grey bg-pure-white px-gutter-md py-gutter-xs text-body-sm"
+                />
+              </label>
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm text-secondary-text">Ticket Delivery Email</span>
+                <input
+                  required
+                  type="email"
+                  value={attendeeEmail}
+                  onChange={(e) => setAttendeeEmail(e.target.value)}
+                  className="rounded-md border border-subtle-green-grey bg-pure-white px-gutter-md py-gutter-xs text-body-sm"
+                />
+              </label>
+            </div>
+
+            <div className="bg-soft-mint border border-subtle-green-grey rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+              <div className="flex justify-between text-body-sm text-secondary-text">
+                <span>
+                  {tickets} × General Admission ({formatPrice(event.ticket_price)})
+                </span>
+                <span className="tabular-nums">{formatPrice(totalPrice)}</span>
+              </div>
+              <div className="flex justify-between text-body-sm text-secondary-text">
+                <span>Platform & Digital Pass Fee</span>
+                <span>₹0</span>
+              </div>
+              <div className="pt-gutter-xs border-t border-subtle-green-grey flex justify-between font-label text-label-lg text-primary-text">
+                <span>Total Payable</span>
+                <span className="font-headline text-title-lg text-deep-forest-green tabular-nums">
+                  {formatPrice(totalPrice)}
+                </span>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-body-sm font-label text-light-error bg-red-50 border border-red-200 rounded-md px-gutter-md py-gutter-sm">
+                {error}
+              </p>
+            )}
+
+            <div className="flex justify-between gap-gutter-sm pt-gutter-xs">
+              <button
+                type="button"
+                onClick={() => setStep('select')}
+                className="rounded-full border border-subtle-green-grey px-gutter-lg py-gutter-sm font-label text-label-md text-primary-text hover:bg-warm-ivory"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-full bg-deep-forest-green text-on-deep-forest-green px-gutter-xl py-gutter-sm font-label text-label-lg hover:bg-dark-green disabled:opacity-60"
+              >
+                {submitting ? 'Confirming...' : `Confirm Booking (${formatPrice(totalPrice)})`}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex flex-col gap-gutter-md">
             <div className="bg-warm-ivory border border-subtle-green-grey rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
               <p className="font-body text-body-sm text-secondary-text tabular-nums">
                 {formatEventDate(event.date_time)}
@@ -160,12 +237,6 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
               </span>
             </div>
 
-            {error && (
-              <p role="alert" className="text-body-sm font-label text-light-error bg-red-50 border border-red-200 rounded-md px-gutter-md py-gutter-sm">
-                {error}
-              </p>
-            )}
-
             <div className="flex justify-end gap-gutter-sm pt-gutter-xs">
               <button
                 type="button"
@@ -175,14 +246,14 @@ export default function BookingModal({ event, onClose, onBooked, onViewBookings 
                 Cancel
               </button>
               <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-full bg-deep-forest-green text-on-deep-forest-green px-gutter-xl py-gutter-sm font-label text-label-lg hover:bg-dark-green disabled:opacity-60"
+                type="button"
+                onClick={() => setStep('checkout')}
+                className="rounded-full bg-deep-forest-green text-on-deep-forest-green px-gutter-xl py-gutter-sm font-label text-label-lg hover:bg-dark-green"
               >
-                {submitting ? 'Confirming...' : `Confirm Booking (${formatPrice(totalPrice)})`}
+                Proceed to Checkout
               </button>
             </div>
-          </form>
+          </div>
         )}
       </div>
     </div>

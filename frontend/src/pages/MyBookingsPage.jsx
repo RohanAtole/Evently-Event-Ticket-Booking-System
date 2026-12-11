@@ -170,6 +170,11 @@ export default function MyBookingsPage({ onExploreEvents, onToast }) {
                       >
                         {isConfirmed ? 'Confirmed' : 'Cancelled'}
                       </span>
+                      {booking.checked_in && (
+                        <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-soft-mint border border-subtle-green-grey text-deep-forest-green">
+                          Checked In
+                        </span>
+                      )}
                       <span className="font-label text-label-sm text-secondary-text tabular-nums">
                         Ref: {booking.booking_reference}
                       </span>

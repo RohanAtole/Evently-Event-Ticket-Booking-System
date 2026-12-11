@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { eventsApi } from '../api/client';
+import { categoriesApi, eventsApi } from '../api/client';
 import BookingModal from '../components/BookingModal';
 import EventCard from '../components/EventCard';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
-export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
+export default function ExploreEventsPage({ onNavigateBookings, onOpenDetails, onToast }) {
   const [events, setEvents] = useState([]);
+  const [categories, setCategories] = useState(CATEGORY_OPTIONS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,6 +39,18 @@ export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
 
   useEffect(() => {
     fetchEvents();
+    categoriesApi
+      .list()
+      .then((cats) => {
+        const active = cats.filter((c) => c.is_active);
+        if (active.length > 0) {
+          setCategories([
+            { value: 'all', label: 'All Categories' },
+            ...active.map((c) => ({ value: c.slug, label: c.name })),
+          ]);
+        }
+      })
+      .catch(() => {});
   }, [fetchEvents]);
 
   const handleSearch = (e) => {
@@ -177,7 +190,6 @@ export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
             </div>
           </div>
 
-          {/* Date & Price Range Filters */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-gutter-md pt-gutter-md border-t border-subtle-green-grey items-end">
             <label className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-secondary-text">From date</span>
@@ -242,7 +254,7 @@ export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
 
       {/* Category Chips */}
       <section aria-label="Event categories" className="flex flex-wrap items-center gap-gutter-sm">
-        {CATEGORY_OPTIONS.map((cat) => {
+        {categories.map((cat) => {
           const active = category === cat.value;
           return (
             <button
@@ -278,7 +290,13 @@ export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
             {featuredEvents.map((ev) => (
-              <EventCard key={`feat-${ev.id}`} event={ev} featured onBook={setSelectedEvent} />
+              <EventCard
+                key={`feat-${ev.id}`}
+                event={ev}
+                featured
+                onBook={setSelectedEvent}
+                onViewDetails={onOpenDetails}
+              />
             ))}
           </div>
         </section>
@@ -323,7 +341,12 @@ export default function ExploreEventsPage({ onNavigateBookings, onToast }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
             {sortedEvents.map((ev) => (
-              <EventCard key={ev.id} event={ev} onBook={setSelectedEvent} />
+              <EventCard
+                key={ev.id}
+                event={ev}
+                onBook={setSelectedEvent}
+                onViewDetails={onOpenDetails}
+              />
             ))}
           </div>
         )}

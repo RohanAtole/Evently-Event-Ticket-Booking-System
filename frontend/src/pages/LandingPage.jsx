@@ -1,4 +1,15 @@
 export default function LandingPage({ onOpenAuth }) {
+  const categories = [
+    { icon: 'music_note', title: 'Music & Concerts', desc: 'Live acoustic evenings, indie tours, and open-air festivals.' },
+    { icon: 'terminal', title: 'Technology & Innovation', desc: 'Developer summits, product launches, and engineering talks.' },
+    { icon: 'handshake', title: 'Business & Networking', desc: 'Founder mixers, leadership forums, and industry roundtables.' },
+    { icon: 'sports_soccer', title: 'Sports & Fitness', desc: 'Stadium matches, marathons, and athletic showcases.' },
+    { icon: 'school', title: 'Education & Workshops', desc: 'Hands-on design studios, labs, and masterclasses.' },
+    { icon: 'palette', title: 'Arts & Culture', desc: 'Stage theatre, gallery nights, and performing arts.' },
+    { icon: 'celebration', title: 'Food & Festivals', desc: 'Culinary pop-ups and cultural weekend fairs.' },
+    { icon: 'groups', title: 'Community Events', desc: 'Local meetups, charity runs, and civic gatherings.' },
+  ];
+
   const highlights = [
     {
       title: 'Pune Tech Summit 2026',
@@ -98,6 +109,37 @@ export default function LandingPage({ onOpenAuth }) {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 8-Card Category Discovery Grid */}
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm">
+        <div className="pb-gutter-lg">
+          <h2 className="font-headline text-headline-md text-primary-text">
+            Find your kind of experience.
+          </h2>
+          <p className="font-body text-body-md text-secondary-text">
+            Browse curated categories across concerts, technology, sports, workshops, and arts.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          {categories.map((cat) => (
+            <button
+              key={cat.title}
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="text-left bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-lg hover:border-deep-forest-green hover:bg-soft-mint/50 transition-colors flex flex-col gap-gutter-sm"
+            >
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-soft-mint text-deep-forest-green border border-subtle-green-grey">
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  {cat.icon}
+                </span>
+              </span>
+              <h3 className="font-title text-title-md text-primary-text">{cat.title}</h3>
+              <p className="font-body text-body-sm text-secondary-text">{cat.desc}</p>
+            </button>
+          ))}
         </div>
       </section>
 

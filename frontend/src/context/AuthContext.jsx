@@ -55,8 +55,12 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
+  const updateUserLocal = useCallback((updatedProfile) => {
+    setUser(updatedProfile);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUserLocal }}>
       {children}
     </AuthContext.Provider>
   );

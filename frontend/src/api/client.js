@@ -52,11 +52,23 @@ export const authApi = {
   register: (payload) => request('/auth/register', { method: 'POST', body: payload, token: '' }),
   login: (payload) => request('/auth/login', { method: 'POST', body: payload, token: '' }),
   me: (token) => request('/auth/me', { token }),
+  updateProfile: (payload) => request('/auth/me', { method: 'PATCH', body: payload }),
+  changePassword: (payload) => request('/auth/change-password', { method: 'POST', body: payload }),
+  listUsers: () => request('/auth/users'),
+  toggleUserStatus: (id) => request(`/auth/users/${id}/toggle-status`, { method: 'POST' }),
+};
+
+export const categoriesApi = {
+  list: () => request('/categories'),
+  create: (payload) => request('/categories', { method: 'POST', body: payload }),
+  update: (id, payload) => request(`/categories/${id}`, { method: 'PUT', body: payload }),
+  remove: (id) => request(`/categories/${id}`, { method: 'DELETE' }),
 };
 
 export const eventsApi = {
   list: ({ includePast = false } = {}) =>
     request(`/events${includePast ? '?include_past=true' : ''}`),
+  getById: (id) => request(`/events/${id}`),
   search: (params = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -67,6 +79,7 @@ export const eventsApi = {
     const qs = query.toString();
     return request(`/events/search${qs ? `?${qs}` : ''}`);
   },
+  analytics: () => request('/events/analytics'),
   create: (payload) => request('/events', { method: 'POST', body: payload }),
   update: (id, payload) => request(`/events/${id}`, { method: 'PUT', body: payload }),
   remove: (id) => request(`/events/${id}`, { method: 'DELETE' }),
@@ -76,6 +89,12 @@ export const eventsApi = {
 
 export const bookingsApi = {
   myBookings: () => request('/bookings/me'),
-  allBookings: () => request('/bookings/all'),
+  allBookings: (eventId = '') =>
+    request(`/bookings/all${eventId ? `?event_id=${encodeURIComponent(eventId)}` : ''}`),
   cancel: (id) => request(`/bookings/${id}/cancel`, { method: 'POST' }),
+  checkIn: (bookingReference) =>
+    request('/bookings/check-in', {
+      method: 'POST',
+      body: { booking_reference: bookingReference },
+    }),
 };

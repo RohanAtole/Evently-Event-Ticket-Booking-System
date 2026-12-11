@@ -3,13 +3,16 @@ import AuthModal from './components/AuthModal';
 import Navbar from './components/Navbar';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import EventDetailsPage from './pages/EventDetailsPage';
 import ExploreEventsPage from './pages/ExploreEventsPage';
 import LandingPage from './pages/LandingPage';
 import MyBookingsPage from './pages/MyBookingsPage';
+import ProfilePage from './pages/ProfilePage';
 
 function AppShell() {
   const { user, loading } = useAuth();
   const [page, setPage] = useState('explore');
+  const [detailEvent, setDetailEvent] = useState(null);
   const [authModal, setAuthModal] = useState({ open: false, mode: 'login' });
   const [toast, setToast] = useState('');
 
@@ -23,12 +26,22 @@ function AppShell() {
   useEffect(() => {
     if (!user) {
       setPage('explore');
+      setDetailEvent(null);
     } else if (page === 'admin' && !user.is_admin) {
       setPage('explore');
     }
   }, [user, page]);
 
   const openAuth = (mode = 'login') => setAuthModal({ open: true, mode });
+
+  const handleDetailBooked = (eventId, ticketsBooked, booking) => {
+    setDetailEvent((prev) =>
+      prev && prev.id === eventId
+        ? { ...prev, seats_available: Math.max(0, prev.seats_available - ticketsBooked) }
+        : prev
+    );
+    setToast(`Booked ${ticketsBooked} ticket(s) — Ref ${booking.booking_reference}`);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-warm-ivory text-primary-text">
@@ -58,11 +71,25 @@ function AppShell() {
             onExploreEvents={() => setPage('explore')}
             onToast={(msg) => setToast(msg)}
           />
+        ) : page === 'profile' ? (
+          <ProfilePage onToast={(msg) => setToast(msg)} />
+        ) : page === 'details' && detailEvent ? (
+          <EventDetailsPage
+            event={detailEvent}
+            onBack={() => setPage('explore')}
+            onBooked={handleDetailBooked}
+            onNavigateBookings={() => setPage('bookings')}
+            onToast={(msg) => setToast(msg)}
+          />
         ) : page === 'admin' && user.is_admin ? (
           <AdminDashboardPage onToast={(msg) => setToast(msg)} />
         ) : (
           <ExploreEventsPage
             onNavigateBookings={() => setPage('bookings')}
+            onOpenDetails={(ev) => {
+              setDetailEvent(ev);
+              setPage('details');
+            }}
             onToast={(msg) => setToast(msg)}
           />
         )}

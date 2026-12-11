@@ -9,6 +9,7 @@ export default function Navbar({ activePage, onNavigate, onOpenAuth }) {
     ? [
         { id: 'explore', label: 'Explore Events', icon: 'explore' },
         { id: 'bookings', label: 'My Bookings', icon: 'confirmation_number' },
+        { id: 'profile', label: 'Profile', icon: 'person' },
         ...(user.is_admin ? [{ id: 'admin', label: 'Admin Portal', icon: 'admin_panel_settings' }] : []),
       ]
     : [{ id: 'explore', label: 'Discover', icon: 'explore' }];
@@ -45,7 +46,7 @@ export default function Navbar({ activePage, onNavigate, onOpenAuth }) {
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-gutter-lg">
             {navItems.map((item) => {
-              const isActive = activePage === item.id;
+              const isActive = activePage === item.id || (activePage === 'details' && item.id === 'explore');
               return (
                 <button
                   key={item.id}
@@ -67,7 +68,11 @@ export default function Navbar({ activePage, onNavigate, onOpenAuth }) {
         <div className="flex items-center gap-gutter-sm">
           {user ? (
             <>
-              <div className="hidden sm:inline-flex items-center gap-gutter-sm rounded-full border border-subtle-green-grey bg-soft-mint px-gutter-md py-gutter-xs">
+              <button
+                type="button"
+                onClick={() => handleNav('profile')}
+                className="hidden sm:inline-flex items-center gap-gutter-sm rounded-full border border-subtle-green-grey bg-soft-mint px-gutter-md py-gutter-xs hover:bg-vibrant-lime/30 transition-colors"
+              >
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-deep-forest-green text-on-deep-forest-green font-label text-label-sm">
                   {(user.full_name || user.username).charAt(0).toUpperCase()}
                 </span>
@@ -79,7 +84,7 @@ export default function Navbar({ activePage, onNavigate, onOpenAuth }) {
                     Admin
                   </span>
                 )}
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={logout}
