@@ -90,9 +90,11 @@ Running `seed_evently` creates two ready-to-use accounts in `backend/db.sqlite3`
    - **Sold Out** (disabled): Shown when `seats_available === 0` (e.g., the seeded *Creative Design Workshop*).
    - **Event Started** (disabled): Shown if `date_time <= now`.
 
-### C. Booking Tickets (`bookings` app + `BookingModal.jsx`)
-1. Clicking **Book** opens the **Select Tickets** modal showing venue, date/time, available seats, and a `- / +` ticket stepper (`1` up to `seats_available`).
-2. Submitting calls `POST /api/events/:id/book` with `{ "tickets": <count> }`.
+### C. Booking Tickets & Razorpay Payment (`bookings` app + `BookingModal.jsx`)
+1. Clicking **Book** opens the **Select Tickets** modal showing venue, date/time, available seats, and a `- / +` ticket stepper (`1` up to `seats_available`), followed by **Step 2: Payment & Checkout**.
+2. **Payment Methods**:
+   - **Razorpay Checkout (Test Mode)**: Calls `POST /api/bookings/payment/create-order` (which uses server-side `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` from `backend/.env` and returns only the public `key_id`), opens Razorpay Checkout (`https://checkout.razorpay.com/v1/checkout.js`), and verifies the HMAC-SHA256 signature via `POST /api/bookings/payment/verify` before confirming the booking.
+   - **Instant Direct Booking**: Calls `POST /api/events/:id/book` with `{ "tickets": <count> }` directly.
 3. **Backend Business Rules (Atomic)**:
    - Rejects non-integer, `<= 0`, boolean, or float ticket counts (`400 Bad Request`).
    - Rejects past/started events (`400 Bad Request`).

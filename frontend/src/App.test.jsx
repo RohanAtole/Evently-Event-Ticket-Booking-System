@@ -123,6 +123,10 @@ describe('BookingModal 2-step checkout flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Proceed to Checkout' }));
     expect(screen.getByText(/Step 2 of 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/Razorpay Checkout/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pay ₹1,000 with Razorpay/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/Instant Direct Booking/i));
     expect(screen.getByRole('button', { name: /Confirm Booking \(₹1,000\)/i })).toBeInTheDocument();
   });
 });

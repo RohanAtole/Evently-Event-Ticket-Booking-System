@@ -1191,6 +1191,7 @@ export default function AdminDashboardPage({ onToast }) {
               <div><dt className="text-secondary-text">Tickets</dt><dd className="font-label tabular-nums">{inspectBooking.tickets}</dd></div>
               <div><dt className="text-secondary-text">Total Paid</dt><dd className="font-label tabular-nums">{formatPrice(inspectBooking.total_price)}</dd></div>
               <div><dt className="text-secondary-text">Check-in</dt><dd className="font-label">{inspectBooking.checked_in ? 'Checked In' : 'Not Checked In'}</dd></div>
+              <div><dt className="text-secondary-text">Payment ID</dt><dd className="font-label tabular-nums">{inspectBooking.payment_id || 'Direct Booking'}</dd></div>
             </dl>
             <button
               type="button"

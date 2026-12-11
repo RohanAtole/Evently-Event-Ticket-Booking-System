@@ -19,8 +19,9 @@ A full-stack **Event Ticket Booking System** built with **Python (Django + Djang
   - `POST /api/events/:id/add-seats`: Admin-only atomic seat allocation using database row locking (`select_for_update()`).
   - `GET /api/categories`, `POST /api/categories`, `PUT /api/categories/:id`, `DELETE /api/categories/:id`: Event category listing and admin CRUD.
   - `GET /api/events/analytics`: Admin-only revenue, ticket sales, and category breakdown aggregation.
-- **Atomic Bookings, Cancellation & Gate Check-In**:
+- **Atomic Bookings, Razorpay Checkout & Gate Check-In**:
   - `POST /api/events/:id/book`: Validates whole-number ticket count (`>= 1` and `<= seats_available`), rejects past/started events, snapshots `total_price = ticket_price * tickets`, and atomically decrements `seats_available`.
+  - `POST /api/bookings/payment/create-order` & `POST /api/bookings/payment/verify`: Server-side Razorpay Order creation (returning only the public `key_id` from `backend/.env`) and HMAC-SHA256 signature verification before atomically creating the confirmed booking.
   - `GET /api/bookings/me`: Lists the authenticated user's bookings with status (`confirmed` / `cancelled`), `checked_in` flag, and `booking_reference`.
   - `POST /api/bookings/:id/cancel`: Enforces booking ownership (`403` for other users), blocks post-start or duplicate cancellations (`400`), marks booking `cancelled`, and atomically restores seats.
   - `GET /api/bookings/all`: Admin-only platform booking audit endpoint (supports `?event_id=` filter).
@@ -77,6 +78,8 @@ Event Ticket Booking Project/
 - Node.js 18+ and npm (tested on Node v22)
 
 ### 1. Backend Setup (Django + SQLite)
+
+Copy `backend/.env.example` to `backend/.env` and set your Razorpay test keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; never commit `.env`).
 
 ```powershell
 cd backend
@@ -152,15 +155,16 @@ Executed from `backend/`:
 .\.venv\Scripts\python.exe -m coverage report -m
 ```
 
-- **Result**: `36 passed in 5.12s` (0 failed, 0 skipped)
-- **Coverage**: **98% total** (`1,132` statements, `28` missed)
-  - `accounts/test_auth.py`: 8 tests passing (registration, duplicate username/email, password length, username & email login, invalid credentials, `/api/auth/me` JWT guard)
-  - `accounts/test_profile_users.py`: 2 tests passing (profile edit, password change, admin user list & activate/deactivate toggle)
-  - `events/test_events.py`: 7 tests passing (auth & admin RBAC guards, unique `event_code`, negative price/seats rejection, upcoming-only default listing, update/delete, `add-seats` validation)
-  - `events/test_search.py`: 6 tests passing (auth guard, name, venue, category, date range, price range, invalid parameter rejection)
-  - `events/test_categories_analytics.py`: 2 tests passing (category CRUD + uniqueness + permissions, revenue/category analytics aggregation)
-  - `bookings/test_bookings.py`: 9 tests passing (auth guard, booking creation & price snapshot, invalid ticket counts, overbooking, past events, user isolation on `/api/bookings/me`, ownership on cancel, seat restoration, double-cancel & post-start cancellation prevention, admin `/api/bookings/all`)
-  - `bookings/test_checkin.py`: 2 tests passing (gate check-in verification, duplicate/cancelled/unknown ticket rejection)
+- **Result**: `40 passed` (0 failed, 0 skipped)
+- **Test Suites**:
+  - `accounts/test_auth.py`: 8 tests passing
+  - `accounts/test_profile_users.py`: 2 tests passing
+  - `events/test_events.py`: 7 tests passing
+  - `events/test_search.py`: 6 tests passing
+  - `events/test_categories_analytics.py`: 2 tests passing
+  - `bookings/test_bookings.py`: 9 tests passing
+  - `bookings/test_checkin.py`: 2 tests passing
+  - `bookings/test_payment.py`: 4 tests passing (Razorpay order creation, public-key-only responses, HMAC signature rejection & verification)
 
 ### Frontend Suite (`Vitest` + `vite build`)
 

@@ -97,4 +97,14 @@ export const bookingsApi = {
       method: 'POST',
       body: { booking_reference: bookingReference },
     }),
+  createPaymentOrder: (eventId, tickets) =>
+    request('/bookings/payment/create-order', {
+      method: 'POST',
+      body: { event_id: eventId, tickets },
+    }),
+  verifyPayment: (payload) =>
+    request('/bookings/payment/verify', {
+      method: 'POST',
+      body: payload,
+    }),
 };

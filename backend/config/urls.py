@@ -32,6 +32,8 @@ def api_root(_request):
                     "/api/bookings/me",
                     "/api/bookings/all",
                     "/api/bookings/check-in",
+                    "/api/bookings/payment/create-order",
+                    "/api/bookings/payment/verify",
                     "/api/bookings/<id>/cancel",
                 ],
             },

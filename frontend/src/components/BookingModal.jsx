@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { eventsApi } from '../api/client';
+import { bookingsApi, eventsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { formatEventDate, formatPrice } from '../utils/formatters';
+import { loadRazorpayScript } from '../utils/razorpay';
 
 export default function BookingModal({ event, initialTickets = 1, onClose, onBooked, onViewBookings }) {
   const { user } = useAuth();
   const [step, setStep] = useState('select'); // 'select' | 'checkout' | 'result'
   const [tickets, setTickets] = useState(initialTickets);
+  const [paymentMode, setPaymentMode] = useState('razorpay'); // 'razorpay' | 'direct'
   const [attendeeName, setAttendeeName] = useState(user?.full_name || user?.username || '');
   const [attendeeEmail, setAttendeeEmail] = useState(user?.email || '');
   const [submitting, setSubmitting] = useState(false);
@@ -18,15 +20,76 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
   const maxTickets = Math.max(1, Number(event.seats_available || 0));
   const totalPrice = Number(event.ticket_price) * tickets;
 
+  const handleDirectBooking = async () => {
+    const booking = await eventsApi.book(event.id, tickets);
+    setConfirmedBooking(booking);
+    setStep('result');
+    onBooked(event.id, tickets, booking);
+  };
+
+  const handleRazorpayPayment = async () => {
+    const loaded = await loadRazorpayScript();
+    if (!loaded) {
+      throw new Error('Could not load Razorpay Checkout SDK. Check your internet connection.');
+    }
+
+    const order = await bookingsApi.createPaymentOrder(event.id, tickets);
+
+    await new Promise((resolve, reject) => {
+      const options = {
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'evently.',
+        description: `${tickets} × ${event.name}`,
+        order_id: order.order_id,
+        prefill: {
+          name: attendeeName,
+          email: attendeeEmail,
+        },
+        theme: {
+          color: '#064E3B',
+        },
+        handler: async (response) => {
+          try {
+            const verifiedBooking = await bookingsApi.verifyPayment({
+              event_id: event.id,
+              tickets,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            setConfirmedBooking(verifiedBooking);
+            setStep('result');
+            onBooked(event.id, tickets, verifiedBooking);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        },
+        modal: {
+          ondismiss: () => reject(new Error('Payment cancelled before completion.')),
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        reject(new Error(resp?.error?.description || 'Payment failed in Razorpay.'));
+      });
+      rzp.open();
+    });
+  };
+
   const handleConfirm = async (e) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      const booking = await eventsApi.book(event.id, tickets);
-      setConfirmedBooking(booking);
-      setStep('result');
-      onBooked(event.id, tickets, booking);
+      if (paymentMode === 'razorpay' && totalPrice >= 1) {
+        await handleRazorpayPayment();
+      } else {
+        await handleDirectBooking();
+      }
     } catch (err) {
       setError(err.message || 'Unable to complete booking.');
     } finally {
@@ -39,16 +102,16 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 bg-primary-text/50 backdrop-blur-sm flex items-center justify-center p-gutter-md"
+      className="fixed inset-0 z-50 bg-primary-text/50 backdrop-blur-sm flex items-center justify-center p-gutter-md overflow-y-auto"
     >
-      <div className="bg-pure-white border border-subtle-green-grey rounded-xl max-w-lg w-full p-gutter-lg sm:p-gutter-xl shadow-xl flex flex-col gap-gutter-lg">
+      <div className="bg-pure-white border border-subtle-green-grey rounded-xl max-w-lg w-full p-gutter-lg sm:p-gutter-xl shadow-xl flex flex-col gap-gutter-lg my-auto">
         <div className="flex items-start justify-between gap-gutter-md">
           <div>
             <span className="font-label text-label-sm text-deep-forest-green uppercase tracking-wider">
               {step === 'select'
                 ? 'Step 1 of 2 • Select Tickets'
                 : step === 'checkout'
-                  ? 'Step 2 of 2 • Checkout Summary'
+                  ? 'Step 2 of 2 • Payment & Checkout'
                   : 'Payment Successful • Booking Confirmed'}
             </span>
             <h2 id="booking-modal-title" className="font-headline text-headline-sm text-primary-text">
@@ -81,6 +144,11 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
               <p className="font-body text-body-sm text-secondary-text">
                 {formatEventDate(event.date_time)} • {event.venue}
               </p>
+              {confirmedBooking.payment_id && (
+                <p className="font-label text-label-sm text-deep-forest-green tabular-nums">
+                  Razorpay Payment ID: {confirmedBooking.payment_id}
+                </p>
+              )}
               <div className="pt-gutter-sm border-t border-subtle-green-grey flex items-center justify-between font-label text-label-lg text-primary-text">
                 <span>{confirmedBooking.tickets} Ticket(s)</span>
                 <span className="tabular-nums">{formatPrice(confirmedBooking.total_price)}</span>
@@ -132,6 +200,65 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
               </label>
             </div>
 
+            {/* Payment Method Section */}
+            <div className="border border-subtle-green-grey rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+              <p className="font-label text-label-sm text-secondary-text uppercase">Payment Method</p>
+              <label
+                className={`flex items-start gap-gutter-sm rounded-lg border p-gutter-sm cursor-pointer ${
+                  paymentMode === 'razorpay'
+                    ? 'border-deep-forest-green bg-soft-mint'
+                    : 'border-subtle-green-grey bg-pure-white'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMode"
+                  value="razorpay"
+                  checked={paymentMode === 'razorpay'}
+                  onChange={() => setPaymentMode('razorpay')}
+                  className="mt-1 text-deep-forest-green focus:ring-deep-forest-green"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-md text-primary-text">
+                      Razorpay Checkout (UPI / Card / NetBanking)
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-vibrant-lime text-on-vibrant-lime font-label text-label-sm">
+                      Test Mode
+                    </span>
+                  </div>
+                  <p className="font-body text-body-sm text-secondary-text">
+                    Secured by server-side Razorpay Order &amp; HMAC signature verification.
+                  </p>
+                </div>
+              </label>
+
+              <label
+                className={`flex items-start gap-gutter-sm rounded-lg border p-gutter-sm cursor-pointer ${
+                  paymentMode === 'direct'
+                    ? 'border-deep-forest-green bg-soft-mint'
+                    : 'border-subtle-green-grey bg-pure-white'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMode"
+                  value="direct"
+                  checked={paymentMode === 'direct'}
+                  onChange={() => setPaymentMode('direct')}
+                  className="mt-1 text-deep-forest-green focus:ring-deep-forest-green"
+                />
+                <div>
+                  <span className="font-label text-label-md text-primary-text">
+                    Instant Direct Booking
+                  </span>
+                  <p className="font-body text-body-sm text-secondary-text">
+                    Reserve seats directly without launching the Razorpay gateway popup.
+                  </p>
+                </div>
+              </label>
+            </div>
+
             <div className="bg-soft-mint border border-subtle-green-grey rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
               <div className="flex justify-between text-body-sm text-secondary-text">
                 <span>
@@ -140,7 +267,7 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
                 <span className="tabular-nums">{formatPrice(totalPrice)}</span>
               </div>
               <div className="flex justify-between text-body-sm text-secondary-text">
-                <span>Platform & Digital Pass Fee</span>
+                <span>Platform &amp; Digital Pass Fee</span>
                 <span>₹0</span>
               </div>
               <div className="pt-gutter-xs border-t border-subtle-green-grey flex justify-between font-label text-label-lg text-primary-text">
@@ -170,7 +297,11 @@ export default function BookingModal({ event, initialTickets = 1, onClose, onBoo
                 disabled={submitting}
                 className="rounded-full bg-deep-forest-green text-on-deep-forest-green px-gutter-xl py-gutter-sm font-label text-label-lg hover:bg-dark-green disabled:opacity-60"
               >
-                {submitting ? 'Confirming...' : `Confirm Booking (${formatPrice(totalPrice)})`}
+                {submitting
+                  ? 'Processing...'
+                  : paymentMode === 'razorpay'
+                    ? `Pay ${formatPrice(totalPrice)} with Razorpay`
+                    : `Confirm Booking (${formatPrice(totalPrice)})`}
               </button>
             </div>
           </form>
