@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import connection
 from django.http import JsonResponse
 from django.urls import include, path, re_path
 
@@ -9,6 +10,7 @@ def api_root(_request):
         {
             "service": "evently-api",
             "status": "ok",
+            "database": connection.vendor,
             "frontend_url": "http://localhost:5173",
             "endpoints": {
                 "auth": [
