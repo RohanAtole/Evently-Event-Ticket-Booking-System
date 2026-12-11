@@ -39,8 +39,21 @@ export default function Navbar({ activePage, onNavigate, onOpenAuth }) {
                 <circle cx="12" cy="12" r="2" fill="#B9F75B" />
               </svg>
             </span>
-            <span className="font-headline text-title-lg font-semibold tracking-tight text-primary-text">
-              evently.
+            <span className="inline-flex items-center">
+              <span className="font-headline text-title-lg font-semibold tracking-tight text-primary-text">
+                evently.
+              </span>
+              <svg
+                viewBox="0 0 20 24"
+                fill="none"
+                aria-hidden="true"
+                className="w-3.5 h-4 ml-0.5 -mt-2.5 shrink-0 pointer-events-none"
+              >
+                <path
+                  d="M18 2C9 3 3 10 2 18C2 20 4 22 7 22C14 22 19 15 19 6C19 4 19 3 18 2Z"
+                  fill="#45A77A"
+                />
+              </svg>
             </span>
           </button>
 
