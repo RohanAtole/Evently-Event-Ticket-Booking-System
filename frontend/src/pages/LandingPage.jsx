@@ -35,7 +35,7 @@ export default function LandingPage({ onOpenAuth }) {
   ];
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col overflow-x-clip">
       {/* Announcement Bar */}
       <div className="bg-vibrant-lime text-on-vibrant-lime">
         <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-center gap-gutter-xs text-center">
@@ -87,8 +87,19 @@ export default function LandingPage({ onOpenAuth }) {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative rounded-xl overflow-hidden border border-subtle-green-grey shadow-lg bg-pure-white">
+          <div className="lg:col-span-6 relative">
+            <svg
+              viewBox="0 0 80 100"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -top-4 -right-2 w-[52px] h-[66px] sm:-top-5 sm:-right-4 sm:w-[64px] sm:h-[82px] lg:-top-6 lg:-right-5 lg:w-[78px] lg:h-[98px] z-0"
+            >
+              <path
+                d="M74 4C36 6 10 34 6 72C5 84 12 95 24 96C58 98 78 66 78 24C78 14 77 8 74 4Z"
+                fill="#C9F5D8"
+              />
+            </svg>
+            <div className="relative z-10 rounded-xl overflow-hidden border border-subtle-green-grey shadow-lg bg-pure-white">
               <img
                 src="/art/hero.svg"
                 alt="Evently digital pass and live stage illustration"
