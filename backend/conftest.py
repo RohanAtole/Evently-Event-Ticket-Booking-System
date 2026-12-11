@@ -2,8 +2,14 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def use_fast_password_hasher(settings):
-    """Speed up test execution without weakening production password hashing."""
+def test_runtime_overrides(settings):
+    """Run automated tests against isolated SQLite with fast password hashing."""
+    settings.DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
+    }
     settings.PASSWORD_HASHERS = [
         "django.contrib.auth.hashers.MD5PasswordHasher",
     ]
