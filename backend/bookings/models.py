@@ -35,6 +35,8 @@ class Booking(models.Model):
         choices=STATUS_CHOICES,
         default=STATUS_CONFIRMED,
     )
+    checked_in = models.BooleanField(default=False)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-booked_at", "-id"]

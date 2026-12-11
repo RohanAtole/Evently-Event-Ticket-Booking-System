@@ -1,10 +1,20 @@
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    ChangePasswordSerializer,
+    LoginSerializer,
+    ProfileUpdateSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
+
+User = get_user_model()
 
 
 def _build_auth_payload(user):
@@ -46,9 +56,62 @@ class LoginView(APIView):
 
 
 class MeView(APIView):
-    """Return the currently authenticated user's profile."""
+    """Retrieve or update the currently authenticated user's profile."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = ProfileUpdateSerializer(
+            data=request.data, context={"user": request.user}
+        )
+        serializer.is_valid(raise_exception=True)
+        updated = serializer.update_user(request.user)
+        return Response(UserSerializer(updated).data, status=status.HTTP_200_OK)
+
+
+class ChangePasswordView(APIView):
+    """Allow an authenticated user to change their password."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.check_password(serializer.validated_data["old_password"]):
+            return Response(
+                {"old_password": ["Current password is incorrect."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password"])
+        return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)
+
+
+class AdminUsersListView(APIView):
+    """List all registered users for the admin management console."""
+
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def get(self, request):
+        users = User.objects.all().order_by("-date_joined", "id")
+        return Response(UserSerializer(users, many=True).data, status=status.HTTP_200_OK)
+
+
+class AdminToggleUserStatusView(APIView):
+    """Activate or deactivate a customer account (admin only)."""
+
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def post(self, request, pk):
+        target = get_object_or_404(User, pk=pk)
+        if target.pk == request.user.pk:
+            return Response(
+                {"detail": "You cannot deactivate your own admin account."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        target.is_active = not target.is_active
+        target.save(update_fields=["is_active"])
+        return Response(UserSerializer(target).data, status=status.HTTP_200_OK)

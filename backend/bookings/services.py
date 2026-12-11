@@ -65,3 +65,28 @@ def cancel_booking(user, booking_id):
         )
         booking.event.refresh_from_db()
         return booking
+
+
+def check_in_booking(booking_reference):
+    """Verify a confirmed booking reference at the event gate and mark it checked in."""
+
+    ref = (booking_reference or "").strip().upper()
+    if not ref:
+        raise ValidationError({"booking_reference": "Booking reference is required."})
+
+    with transaction.atomic():
+        booking = get_object_or_404(
+            Booking.objects.select_for_update().select_related("event", "user"),
+            booking_reference__iexact=ref,
+        )
+
+        if booking.status == Booking.STATUS_CANCELLED:
+            raise ValidationError({"detail": "Cancelled bookings cannot be checked in."})
+
+        if booking.checked_in:
+            raise ValidationError({"detail": "This ticket has already been checked in."})
+
+        booking.checked_in = True
+        booking.checked_in_at = timezone.now()
+        booking.save(update_fields=["checked_in", "checked_in_at"])
+        return booking

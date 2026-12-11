@@ -6,9 +6,18 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from bookings.models import Booking
-from events.models import Event
+from events.models import Category, Event
 
 User = get_user_model()
+
+SEED_CATEGORIES = [
+    ("Conference", "Developer summits, founder roundtables, and tech leadership talks."),
+    ("Concert", "Live acoustic evenings, indie tours, and open-air music festivals."),
+    ("Sports", "Stadium fixtures, endurance races, and fitness expos."),
+    ("Theatre", "Stage productions, contemporary plays, and performing arts."),
+    ("Workshop", "Hands-on design studios, coding bootcamps, and creative labs."),
+    ("Festival", "Cultural fairs, culinary pop-ups, and weekend community gatherings."),
+]
 
 
 SEED_EVENTS = [
@@ -117,6 +126,12 @@ class Command(BaseCommand):
         if created_cust:
             customer_user.set_password("Customer@123")
             customer_user.save()
+
+        for cat_name, cat_desc in SEED_CATEGORIES:
+            Category.objects.get_or_create(
+                name=cat_name,
+                defaults={"description": cat_desc, "is_active": True},
+            )
 
         now = timezone.now()
         created_events = []

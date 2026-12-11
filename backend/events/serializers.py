@@ -1,7 +1,8 @@
 from decimal import Decimal
+from django.utils.text import slugify
 from rest_framework import serializers
 
-from .models import Event
+from .models import Category, Event
 
 
 class StrictPositiveIntField(serializers.IntegerField):
@@ -84,3 +85,37 @@ class AddSeatsSerializer(serializers.Serializer):
     """Validates admin seat additions."""
 
     seats = StrictPositiveIntField(min_value=1)
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    """Validates and serializes event categories with live event count."""
+
+    event_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Category
+        fields = ("id", "name", "slug", "description", "is_active", "event_count", "created_at")
+        read_only_fields = ("id", "slug", "event_count", "created_at")
+        extra_kwargs = {"name": {"validators": []}}
+
+    def get_event_count(self, obj):
+        return Event.objects.filter(category__iexact=obj.slug).count() or Event.objects.filter(category__iexact=obj.name).count()
+
+    def validate_name(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Category name cannot be blank.")
+        qs = Category.objects.filter(name__iexact=cleaned)
+        if self.instance is not None:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError(f"Category '{cleaned}' already exists.")
+        return cleaned
+
+    def update(self, instance, validated_data):
+        instance.name = validated_data.get("name", instance.name)
+        instance.slug = slugify(instance.name)
+        instance.description = validated_data.get("description", instance.description)
+        instance.is_active = validated_data.get("is_active", instance.is_active)
+        instance.save()
+        return instance

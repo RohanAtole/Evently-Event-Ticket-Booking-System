@@ -5,18 +5,31 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Public representation of an authenticated user."""
+    """Public representation of a user account."""
 
     full_name = serializers.SerializerMethodField()
     is_admin = serializers.BooleanField(source="is_staff", read_only=True)
+    booking_count = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "username", "email", "full_name", "is_admin")
+        fields = (
+            "id",
+            "username",
+            "email",
+            "full_name",
+            "is_admin",
+            "is_active",
+            "date_joined",
+            "booking_count",
+        )
 
     def get_full_name(self, obj):
         name = f"{obj.first_name} {obj.last_name}".strip()
         return name or obj.username
+
+    def get_booking_count(self, obj):
+        return obj.bookings.count() if hasattr(obj, "bookings") else 0
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -81,3 +94,35 @@ class LoginSerializer(serializers.Serializer):
             return {"user": None}
 
         return {"user": user}
+
+
+class ProfileUpdateSerializer(serializers.Serializer):
+    """Validates profile edits for the logged-in user."""
+
+    full_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(required=False)
+
+    def validate_email(self, value):
+        cleaned = value.strip().lower()
+        user = self.context["user"]
+        if User.objects.filter(email__iexact=cleaned).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return cleaned
+
+    def update_user(self, user):
+        if "full_name" in self.validated_data:
+            full_name = self.validated_data["full_name"].strip()
+            parts = full_name.split(None, 1) if full_name else []
+            user.first_name = parts[0] if len(parts) > 0 else ""
+            user.last_name = parts[1] if len(parts) > 1 else ""
+        if "email" in self.validated_data:
+            user.email = self.validated_data["email"]
+        user.save(update_fields=["first_name", "last_name", "email"])
+        return user
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    """Validates current password and updates to a new password."""
+
+    old_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, min_length=6)
