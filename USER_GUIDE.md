@@ -52,17 +52,20 @@ Running `seed_evently` creates two ready-to-use accounts in `backend/db.sqlite3`
 
 | Capability | Visitor (Not Logged In) | Customer (`is_admin: false`) | Admin (`is_admin: true`) |
 | :--- | :---: | :---: | :---: |
-| View Landing Page | Yes | — | — |
+| View Landing Page (Hero + 8 Category Cards) | Yes | — | — |
 | Register / Log In (`POST /api/auth/register`, `/login`) | Yes | Yes | Yes |
-| Browse Upcoming Events (`GET /api/events`) | No (`401`) | Yes | Yes |
+| Edit Profile & Change Password (`PATCH /api/auth/me`, `/change-password`) | No (`401`) | Yes | Yes |
+| Browse Upcoming Events & Event Details (`GET /api/events`) | No (`401`) | Yes | Yes |
 | Search & Filter Events (`GET /api/events/search`) | No (`401`) | Yes | Yes |
-| Book Tickets (`POST /api/events/:id/book`) | No (`401`) | Yes | Yes |
-| View Own Bookings & Digital Ticket (`GET /api/bookings/me`) | No (`401`) | Yes | Yes |
-| Cancel Own Upcoming Booking (`POST /api/bookings/:id/cancel`) | No (`401`) | Yes | Yes |
-| Access **Admin Portal** UI | No | No | Yes |
-| Create / Update / Delete Events (`POST`, `PUT`, `DELETE /api/events`) | No (`401`) | Forbidden (`403`) | Yes |
-| Add Seats to Event (`POST /api/events/:id/add-seats`) | No (`401`) | Forbidden (`403`) | Yes |
-| View Past Events (`?include_past=true`) & All User Bookings (`/api/bookings/all`) | No (`401`) | Forbidden (`403`) | Yes |
+| Book Tickets via 2-Step Checkout (`POST /api/events/:id/book`) | No (`401`) | Yes | Yes |
+| View Own Bookings, Digital Pass & Cancel (`GET /api/bookings/me`, `/cancel`) | No (`401`) | Yes | Yes |
+| Access **Admin Portal** Governance Console | No | No | Yes |
+| Create / Update / Delete Events & Add Seats (`/api/events`) | No (`401`) | Forbidden (`403`) | Yes |
+| Manage Categories (`POST`, `PUT`, `DELETE /api/categories`) | No (`401`) | Forbidden (`403`) | Yes |
+| Manage Users & Activate/Deactivate Accounts (`/api/auth/users`) | No (`401`) | Forbidden (`403`) | Yes |
+| Audit All Bookings & Export CSV (`/api/bookings/all`) | No (`401`) | Forbidden (`403`) | Yes |
+| Gate QR / Reference Check-In (`POST /api/bookings/check-in`) | No (`401`) | Forbidden (`403`) | Yes |
+| View Revenue & Category Analytics (`/api/events/analytics`) | No (`401`) | Forbidden (`403`) | Yes |
 
 ---
 
@@ -108,14 +111,21 @@ Running `seed_evently` creates two ready-to-use accounts in `backend/db.sqlite3`
      - **Before event start**: Past/started event bookings cannot be cancelled (`400 Bad Request`).
    - Atomically marks `status = "cancelled"` and adds `booking.tickets` back to `event.seats_available`.
 
-### E. Admin Governance Console (`AdminDashboardPage.jsx` + `EventFormModal.jsx` + `AddSeatsModal.jsx`)
-When logged in as `admin`, an **Admin Portal** tab appears in the top navigation bar:
-1. **KPI Overview**: Displays *Total Events*, *Seats Available*, *Confirmed Bookings*, and *Gross Revenue* across the platform.
-2. **Create Event (`POST /api/events`)**: Opens a form for `event_code`, `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`, `description`, optional `image_url`, and `is_featured`. Rejects duplicate `event_code` values (case-insensitive) with a clear validation error.
-3. **Edit Event (`PUT /api/events/:id`)**: Updates event details while preserving unique `event_code` validation against other events.
-4. **Add Seats (`+ Seats` → `POST /api/events/:id/add-seats`)**: Offers `+25`, `+50`, `+100` presets or a custom positive whole number and atomically increments `seats_available`.
-5. **Delete Event (`DELETE /api/events/:id`)**: Prompts for confirmation and removes the event.
-6. **All Bookings Tab (`GET /api/bookings/all`)**: Audits every customer booking across the platform with reference ID, customer username, event, ticket count, total, and status.
+### E. Customer Profile & Account Settings (`ProfilePage.jsx`)
+Clicking **Profile** in the top navigation bar opens your account settings:
+1. **Edit Profile (`PATCH /api/auth/me`)**: Update `full_name` and `email` (validating unique email).
+2. **Change Password (`POST /api/auth/change-password`)**: Verifies your current password before saving the new password.
+3. **Notification Preferences**: Toggle Digital Ticket receipts, reminders, and curated picks.
+
+### F. Admin & Operations Governance Console (`AdminDashboardPage.jsx`)
+When logged in as `admin`, an **Admin Portal** tab appears in the top navigation bar with a 7-section Governance Sidebar:
+1. **Platform Overview**: 4 KPI metrics (*Total Events*, *Seats Available*, *Tickets Sold*, *Gross Revenue*), Revenue by Category bars, and Recent Bookings.
+2. **Events & Inventory**: Filter (*All*, *Upcoming*, *Sold Out*, *Past*), Create/Edit Event (`POST`/`PUT /api/events` with unique `event_code`), `+ Seats` (`POST /api/events/:id/add-seats`), and Delete (`DELETE /api/events/:id`).
+3. **Categories**: Full CRUD table (`GET`/`POST`/`PUT`/`DELETE /api/categories`) showing live event counts per category and Active/Hidden toggle.
+4. **Users**: Lists all registered users (`GET /api/auth/users`), lets you inspect user details & booking count, and **Activate / Deactivate** customer accounts (`POST /api/auth/users/:id/toggle-status`).
+5. **Bookings & Payments**: Searchable ledger across all bookings (`GET /api/bookings/all`), inspect booking details modal, and **Export CSV**.
+6. **Gate Check-in & Attendees**: Enter any `EVT-XXXXXXXX` booking reference (or click **Check-in** on a confirmed attendee row) to call `POST /api/bookings/check-in`. Blocks cancelled, unknown, or already-used tickets and exports attendee CSVs.
+7. **Reports & Analytics**: Per-event tickets sold, seats remaining, and gross revenue (`GET /api/events/analytics`) with **Export CSV Report**.
 
 ---
 

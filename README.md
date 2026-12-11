@@ -122,6 +122,15 @@ Visit **http://localhost:5173**. Vite proxies `/api/*` requests directly to `htt
 ### Admin Governance Console
 ![Admin Dashboard](docs/screenshots/07-admin-dashboard.png)
 
+### Event Details Page
+![Event Details](docs/screenshots/08-event-details.png)
+
+### Admin Category Management
+![Admin Categories](docs/screenshots/09-admin-categories.png)
+
+### Gate Check-in & Attendees
+![Gate Check-in](docs/screenshots/10-admin-checkin.png)
+
 ---
 
 ## Test Report
@@ -135,12 +144,15 @@ Executed from `backend/`:
 .\.venv\Scripts\python.exe -m coverage report -m
 ```
 
-- **Result**: `30 passed in 2.99s` (0 failed, 0 skipped)
-- **Coverage**: **97% total** (`803` statements, `21` missed)
+- **Result**: `36 passed in 5.12s` (0 failed, 0 skipped)
+- **Coverage**: **98% total** (`1,132` statements, `28` missed)
   - `accounts/test_auth.py`: 8 tests passing (registration, duplicate username/email, password length, username & email login, invalid credentials, `/api/auth/me` JWT guard)
+  - `accounts/test_profile_users.py`: 2 tests passing (profile edit, password change, admin user list & activate/deactivate toggle)
   - `events/test_events.py`: 7 tests passing (auth & admin RBAC guards, unique `event_code`, negative price/seats rejection, upcoming-only default listing, update/delete, `add-seats` validation)
   - `events/test_search.py`: 6 tests passing (auth guard, name, venue, category, date range, price range, invalid parameter rejection)
+  - `events/test_categories_analytics.py`: 2 tests passing (category CRUD + uniqueness + permissions, revenue/category analytics aggregation)
   - `bookings/test_bookings.py`: 9 tests passing (auth guard, booking creation & price snapshot, invalid ticket counts, overbooking, past events, user isolation on `/api/bookings/me`, ownership on cancel, seat restoration, double-cancel & post-start cancellation prevention, admin `/api/bookings/all`)
+  - `bookings/test_checkin.py`: 2 tests passing (gate check-in verification, duplicate/cancelled/unknown ticket rejection)
 
 ### Frontend Suite (`Vitest` + `vite build`)
 
@@ -151,7 +163,7 @@ npm test
 npm run build
 ```
 
-- **Vitest Result**: `4 passed` (`src/App.test.jsx` — `EventCard` enabled, sold-out disabled, event-started disabled, and `AuthModal` Login/Register tab switching)
+- **Vitest Result**: `5 passed` (`src/App.test.jsx` — `EventCard` enabled + Details callback, sold-out disabled, event-started disabled, `AuthModal` Login/Register tab switching, and `BookingModal` 2-step checkout flow)
 - **Production Build**: `vite build` succeeded cleanly (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`)
 
 ---
