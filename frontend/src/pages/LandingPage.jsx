@@ -34,6 +34,48 @@ export default function LandingPage({ onOpenAuth }) {
     },
   ];
 
+  const steps = [
+    {
+      num: '01',
+      icon: 'travel_explore',
+      title: 'Discover Curated Events',
+      desc: 'Filter upcoming concerts, tech summits, sports, and workshops by city, date, or price range.',
+    },
+    {
+      num: '02',
+      icon: 'verified_user',
+      title: 'Reserve & Pay Securely',
+      desc: 'Lock your seats atomically and pay via Razorpay Checkout or instant direct booking.',
+    },
+    {
+      num: '03',
+      icon: 'qr_code_2',
+      title: 'Arrive with Your Digital Pass',
+      desc: 'Access your QR booking pass anytime in My Bookings or cancel cleanly before the event begins.',
+    },
+  ];
+
+  const testimonials = [
+    {
+      initial: 'A',
+      name: 'Ananya Deshmukh',
+      role: 'Product Designer, Pune',
+      quote: 'Booking seats for Pune Tech Summit took under a minute, and my digital pass was ready right away.',
+    },
+    {
+      initial: 'R',
+      name: 'Rohan Kulkarni',
+      role: 'Event Organizer, Mumbai',
+      quote: 'Managing seat inventory, categories, and gate check-ins from one console keeps event day effortless.',
+    },
+    {
+      initial: 'M',
+      name: 'Meera Nair',
+      role: 'Music Enthusiast, Bengaluru',
+      quote: 'Live seat counts and instant self-service cancellation give complete peace of mind when plans shift.',
+    },
+  ];
+
   return (
     <div className="flex flex-col overflow-x-clip">
       {/* Announcement Bar */}
@@ -99,6 +141,17 @@ export default function LandingPage({ onOpenAuth }) {
                 fill="#C9F5D8"
               />
             </svg>
+            <svg
+              viewBox="0 0 80 80"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none select-none hidden sm:block absolute -bottom-4 -left-4 w-[54px] h-[54px] lg:w-[66px] lg:h-[66px] z-0"
+            >
+              <path
+                d="M6 74C8 36 32 10 64 8C72 8 76 13 76 22C74 54 50 76 16 76C10 76 7 75 6 74Z"
+                fill="#B9F75B"
+              />
+            </svg>
             <div className="relative z-10 rounded-xl overflow-hidden border border-subtle-green-grey shadow-lg bg-pure-white">
               <img
                 src="/art/hero.svg"
@@ -111,7 +164,7 @@ export default function LandingPage({ onOpenAuth }) {
                     Instant JWT Ticketing
                   </span>
                   <p className="font-headline text-title-md text-primary-text">
-                    Real-time seat tracking & atomic booking
+                    Real-time seat tracking &amp; atomic booking
                   </p>
                 </div>
                 <span className="px-gutter-md py-gutter-xs rounded-full bg-vibrant-lime text-on-vibrant-lime font-label text-label-sm shrink-0">
@@ -124,7 +177,7 @@ export default function LandingPage({ onOpenAuth }) {
       </section>
 
       {/* 8-Card Category Discovery Grid */}
-      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm">
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm relative">
         <div className="pb-gutter-lg">
           <h2 className="font-headline text-headline-md text-primary-text">
             Find your kind of experience.
@@ -134,7 +187,7 @@ export default function LandingPage({ onOpenAuth }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md relative z-10">
           {categories.map((cat) => (
             <button
               key={cat.title}
@@ -155,7 +208,7 @@ export default function LandingPage({ onOpenAuth }) {
       </section>
 
       {/* Curated Showcase Preview */}
-      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-md">
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md pb-gutter-lg">
           <div>
             <h2 className="font-headline text-headline-md text-primary-text">
@@ -196,6 +249,148 @@ export default function LandingPage({ onOpenAuth }) {
                 </div>
               </div>
             </article>
+          ))}
+        </div>
+      </section>
+
+      {/* How Evently Works */}
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm">
+        <div className="bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-lg sm:p-gutter-xl relative overflow-hidden">
+          <svg
+            viewBox="0 0 110 110"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none select-none hidden sm:block absolute -top-6 -right-6 w-[96px] h-[96px] z-0"
+          >
+            <path
+              d="M104 8C54 12 18 46 12 96C11 102 15 106 24 106C72 104 104 68 106 20C106 13 105 9 104 8Z"
+              fill="#F2FFF8"
+            />
+          </svg>
+          <div className="relative z-10 flex flex-col gap-gutter-lg">
+            <div className="max-w-xl">
+              <span className="font-label text-label-sm text-deep-forest-green uppercase tracking-wider">
+                Seamless Ticketing Flow
+              </span>
+              <h2 className="font-headline text-headline-md text-primary-text mt-1">
+                From discovery to venue entry in three steps.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+              {steps.map((step) => (
+                <div
+                  key={step.num}
+                  className="bg-warm-ivory border border-subtle-green-grey rounded-xl p-gutter-lg flex flex-col gap-gutter-sm"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-deep-forest-green text-on-deep-forest-green">
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        {step.icon}
+                      </span>
+                    </span>
+                    <span className="font-headline text-headline-sm text-deep-forest-green tabular-nums">
+                      {step.num}
+                    </span>
+                  </div>
+                  <h3 className="font-title text-title-md text-primary-text">{step.title}</h3>
+                  <p className="font-body text-body-sm text-secondary-text">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Deep Forest Green CTA Banner with Subtle Organic Accents */}
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-sm">
+        <div className="relative rounded-xl bg-deep-forest-green text-on-deep-forest-green p-gutter-lg sm:p-gutter-xl overflow-hidden">
+          <svg
+            viewBox="0 0 120 120"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none select-none hidden sm:block absolute -bottom-6 -right-4 w-[108px] h-[108px] z-0"
+          >
+            <path
+              d="M112 8C56 12 16 48 10 104C9 112 15 116 24 116C76 114 112 74 114 22C114 14 113 10 112 8Z"
+              fill="#123F32"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 80 80"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none select-none hidden md:block absolute -top-5 left-12 w-[64px] h-[64px] z-0"
+          >
+            <path
+              d="M6 74C10 38 34 12 68 8C73 8 76 12 76 18C74 52 48 74 14 76C9 76 7 75 6 74Z"
+              fill="#45A77A"
+            />
+          </svg>
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+            <div className="lg:col-span-8 flex flex-col gap-gutter-sm">
+              <span className="self-start px-gutter-md py-1 rounded-full bg-vibrant-lime text-on-vibrant-lime font-label text-label-sm">
+                Built for Attendees &amp; Organizers
+              </span>
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-md text-pure-white">
+                Host memorable events with live seat control &amp; gate QR verification.
+              </h2>
+              <p className="font-body text-body-md text-soft-mint max-w-2xl">
+                Every booking locks seats atomically, records an immutable price snapshot, and issues a
+                verifiable digital pass ready for instant gate check-in.
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-gutter-sm">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="rounded-full bg-vibrant-lime text-on-vibrant-lime px-gutter-xl py-gutter-sm font-label text-label-lg hover:opacity-95 transition-opacity"
+              >
+                Get Started Free
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="rounded-full border border-soft-mint/40 bg-dark-green text-pure-white px-gutter-xl py-gutter-sm font-label text-label-lg hover:bg-pure-white/10 transition-colors"
+              >
+                Demo Portal
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Attendee Voices / Testimonials */}
+      <section className="max-w-7xl mx-auto w-full px-gutter-md sm:px-gutter-lg pb-section-md">
+        <div className="pb-gutter-lg">
+          <h2 className="font-headline text-headline-md text-primary-text">
+            Trusted by attendees and organizers.
+          </h2>
+          <p className="font-body text-body-md text-secondary-text">
+            Real feedback from communities hosting and attending live experiences on Evently.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          {testimonials.map((item) => (
+            <blockquote
+              key={item.name}
+              className="bg-pure-white border border-subtle-green-grey rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md"
+            >
+              <p className="font-body text-body-md text-primary-text leading-relaxed">
+                &ldquo;{item.quote}&rdquo;
+              </p>
+              <footer className="flex items-center gap-gutter-sm pt-gutter-sm border-t border-subtle-green-grey">
+                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-soft-mint border border-subtle-green-grey font-label text-label-lg text-deep-forest-green shrink-0">
+                  {item.initial}
+                </span>
+                <div>
+                  <p className="font-label text-label-md text-primary-text">{item.name}</p>
+                  <p className="font-body text-body-sm text-secondary-text">{item.role}</p>
+                </div>
+              </footer>
+            </blockquote>
           ))}
         </div>
       </section>
