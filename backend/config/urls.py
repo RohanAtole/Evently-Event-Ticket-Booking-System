@@ -11,14 +11,29 @@ def api_root(_request):
             "status": "ok",
             "frontend_url": "http://localhost:5173",
             "endpoints": {
-                "auth": ["/api/auth/register", "/api/auth/login", "/api/auth/me"],
+                "auth": [
+                    "/api/auth/register",
+                    "/api/auth/login",
+                    "/api/auth/me",
+                    "/api/auth/change-password",
+                    "/api/auth/users",
+                    "/api/auth/users/<id>/toggle-status",
+                ],
                 "events": [
                     "/api/events",
                     "/api/events/search",
+                    "/api/events/analytics",
+                    "/api/events/<id>",
                     "/api/events/<id>/book",
                     "/api/events/<id>/add-seats",
                 ],
-                "bookings": ["/api/bookings/me", "/api/bookings/<id>/cancel"],
+                "categories": ["/api/categories", "/api/categories/<id>"],
+                "bookings": [
+                    "/api/bookings/me",
+                    "/api/bookings/all",
+                    "/api/bookings/check-in",
+                    "/api/bookings/<id>/cancel",
+                ],
             },
         }
     )

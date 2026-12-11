@@ -7,25 +7,32 @@ A full-stack **Event Ticket Booking System** built with **Python (Django + Djang
 ## Key Features
 
 ### Backend REST API (Django + DRF + SQLite + JWT)
-- **JWT Authentication**: User registration (`POST /api/auth/register`), login by username or email (`POST /api/auth/login`), and profile lookup (`GET /api/auth/me`).
-- **Protected Event Management**:
+- **JWT Authentication, Profile & User Management**:
+  - `POST /api/auth/register`, `POST /api/auth/login` (supports username or email).
+  - `GET /api/auth/me`, `PATCH /api/auth/me` (edit profile), and `POST /api/auth/change-password`.
+  - `GET /api/auth/users` and `POST /api/auth/users/:id/toggle-status`: Admin-only user listing and account activation/deactivation.
+- **Protected Event, Category & Analytics Management**:
   - `GET /api/events`: List all upcoming events ordered chronologically (supports `?include_past=true` for admins).
+  - `GET /api/events/:id`: Retrieve single event details.
   - `GET /api/events/search`: Multi-criteria filtering by `name`, `venue`, `category`, `start_date`/`end_date`, and `min_price`/`max_price`.
   - `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`: Admin-only CRUD with strict case-insensitive **unique `event_code`** enforcement.
   - `POST /api/events/:id/add-seats`: Admin-only atomic seat allocation using database row locking (`select_for_update()`).
-- **Atomic Bookings & Cancellation**:
+  - `GET /api/categories`, `POST /api/categories`, `PUT /api/categories/:id`, `DELETE /api/categories/:id`: Event category listing and admin CRUD.
+  - `GET /api/events/analytics`: Admin-only revenue, ticket sales, and category breakdown aggregation.
+- **Atomic Bookings, Cancellation & Gate Check-In**:
   - `POST /api/events/:id/book`: Validates whole-number ticket count (`>= 1` and `<= seats_available`), rejects past/started events, snapshots `total_price = ticket_price * tickets`, and atomically decrements `seats_available`.
-  - `GET /api/bookings/me`: Lists the authenticated user's bookings with status (`confirmed` / `cancelled`) and `booking_reference`.
+  - `GET /api/bookings/me`: Lists the authenticated user's bookings with status (`confirmed` / `cancelled`), `checked_in` flag, and `booking_reference`.
   - `POST /api/bookings/:id/cancel`: Enforces booking ownership (`403` for other users), blocks post-start or duplicate cancellations (`400`), marks booking `cancelled`, and atomically restores seats.
-  - `GET /api/bookings/all`: Admin-only platform booking audit endpoint.
+  - `GET /api/bookings/all`: Admin-only platform booking audit endpoint (supports `?event_id=` filter).
+  - `POST /api/bookings/check-in`: Admin-only atomic gate verification by `booking_reference`.
 
 ### Frontend SPA (React + Tailwind CSS)
 - **Evently Editorial Design**: Built with `#064E3B` Deep Forest Green, `#B9F75B` Vibrant Lime, `#F8F7F2` Warm Ivory, `Playfair Display` headings, `DM Sans` body typography, and custom local SVG category illustrations.
-- **Landing & Auth Flow**: Editorial landing showcase with tabbed Login / Registration modal and one-click Demo Customer / Demo Admin sign-in.
-- **Explore & Search Dashboard**: Live event grid with name/venue search, category filter chips, date range & price range filters, and sorting.
-- **Booking & Digital Ticket**: Interactive ticket count stepper with live total calculation, instant booking confirmation, and QR Digital Pass modal. Disabled button states for **Sold Out** and **Event Started** events.
-- **My Bookings**: Filterable booking tabs (`All`, `Confirmed`, `Cancelled`), search by reference/event, digital pass viewer, and self-service cancellation.
-- **Admin Governance Console**: KPI metrics, full Event Create/Edit/Delete workflows, quick `+ Seats` allocation modal, and platform-wide bookings table.
+- **Landing & Auth Flow**: Editorial landing showcase with 8 category discovery cards, tabbed Login / Registration modal, and one-click Demo Customer / Demo Admin sign-in.
+- **Explore, Search & Event Details**: Live event grid with name/venue search, dynamic category filter chips, date range & price range filters, sorting, and a dedicated **Event Details** page (`About`, `Schedule`, `Share`, `Save`, ticket selector).
+- **2-Step Booking & Digital Ticket**: Interactive ticket count stepper → Checkout attendee summary → Payment confirmation & QR Digital Pass modal (with Print/Save). Disabled button states for **Sold Out** and **Event Started** events.
+- **My Bookings & Profile**: Filterable booking tabs (`All`, `Confirmed`, `Cancelled`), search by reference/event, digital pass viewer, self-service cancellation, and **Profile** settings (`Edit Profile`, `Change Password`, notification preferences).
+- **Admin Governance Console**: 7-section sidebar (**Platform Overview**, **Events & Inventory**, **Categories**, **Users**, **Bookings & Payments**, **Gate Check-in & Attendees**, **Reports & Analytics**) with full CRUD, `+ Seats`, user activation toggle, gate ticket verifier, and CSV exports.
 
 ---
 
@@ -34,10 +41,10 @@ A full-stack **Event Ticket Booking System** built with **Python (Django + Djang
 ```text
 Event Ticket Booking Project/
 ├── backend/
-│   ├── accounts/          # User registration, JWT login, profile serializer & tests
-│   ├── bookings/          # Booking model, atomic booking/cancel services, views & tests
+│   ├── accounts/          # Registration, JWT login, profile/password & admin user endpoints + tests
+│   ├── bookings/          # Booking model, atomic booking/cancel/check-in services, views + tests
 │   ├── config/            # Django settings, JWT config, root URL routing
-│   ├── events/            # Event model, CRUD, search filter service, seed_evently & tests
+│   ├── events/            # Event & Category models, CRUD, search, analytics, seed_evently + tests
 │   ├── conftest.py        # Fast password hasher fixture for pytest runs
 │   ├── manage.py
 │   ├── pytest.ini
@@ -48,16 +55,17 @@ Event Ticket Booking Project/
 │   │   ├── api/           # Fetch API client with JWT Authorization header
 │   │   ├── components/    # Navbar, EventCard, AuthModal, BookingModal, DigitalTicketModal, Admin modals
 │   │   ├── context/       # AuthContext for session & token persistence
-│   │   ├── pages/         # LandingPage, ExploreEventsPage, MyBookingsPage, AdminDashboardPage
-│   │   ├── utils/         # Date, currency, category & image helpers
+│   │   ├── pages/         # LandingPage, ExploreEventsPage, EventDetailsPage, MyBookingsPage, ProfilePage, AdminDashboardPage
+│   │   ├── utils/         # Date, currency, category, image & CSV export helpers
 │   │   └── App.test.jsx   # Vitest + Testing Library component tests
 │   ├── index.html
 │   ├── tailwind.config.js
 │   └── vite.config.js
-├── docs/screenshots/      # Live application screenshots
+├── docs/screenshots/      # Live application screenshots (01–10)
 ├── prompts/               # Raw AI conversation transcript
 ├── .gitignore
-└── README.md
+├── README.md
+└── USER_GUIDE.md          # Operations, login credentials, roles & workflow guide
 ```
 
 ---
