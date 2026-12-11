@@ -4,8 +4,20 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Booking
-from .serializers import BookingSerializer, BookTicketsSerializer, CheckInSerializer
-from .services import cancel_booking, check_in_booking, create_booking
+from .serializers import (
+    BookingSerializer,
+    BookTicketsSerializer,
+    CheckInSerializer,
+    CreatePaymentOrderSerializer,
+    VerifyPaymentSerializer,
+)
+from .services import (
+    cancel_booking,
+    check_in_booking,
+    create_booking,
+    prepare_payment_order,
+    verify_razorpay_signature,
+)
 
 
 class BookEventView(APIView):
@@ -20,6 +32,45 @@ class BookEventView(APIView):
             user=request.user,
             event_id=pk,
             tickets=serializer.validated_data["tickets"],
+        )
+        return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
+
+
+class CreatePaymentOrderView(APIView):
+    """Create a Razorpay order for ticket checkout (returns public key_id only)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = CreatePaymentOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order_data = prepare_payment_order(
+            event_id=serializer.validated_data["event_id"],
+            tickets=serializer.validated_data["tickets"],
+        )
+        return Response(order_data, status=status.HTTP_200_OK)
+
+
+class VerifyPaymentView(APIView):
+    """Verify Razorpay payment signature and atomically issue a confirmed booking."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = VerifyPaymentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        verify_razorpay_signature(
+            order_id=data["razorpay_order_id"],
+            payment_id=data["razorpay_payment_id"],
+            signature=data["razorpay_signature"],
+        )
+        booking = create_booking(
+            user=request.user,
+            event_id=data["event_id"],
+            tickets=data["tickets"],
+            payment_order_id=data["razorpay_order_id"],
+            payment_id=data["razorpay_payment_id"],
         )
         return Response(BookingSerializer(booking).data, status=status.HTTP_201_CREATED)
 

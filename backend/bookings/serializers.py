@@ -13,6 +13,23 @@ class BookTicketsSerializer(serializers.Serializer):
     tickets = StrictPositiveIntField(min_value=1)
 
 
+class CreatePaymentOrderSerializer(serializers.Serializer):
+    """Validates inputs for creating a Razorpay payment order."""
+
+    event_id = serializers.IntegerField(min_value=1)
+    tickets = StrictPositiveIntField(min_value=1)
+
+
+class VerifyPaymentSerializer(serializers.Serializer):
+    """Validates Razorpay payment verification payload."""
+
+    event_id = serializers.IntegerField(min_value=1)
+    tickets = StrictPositiveIntField(min_value=1)
+    razorpay_order_id = serializers.CharField(max_length=100)
+    razorpay_payment_id = serializers.CharField(max_length=100)
+    razorpay_signature = serializers.CharField(max_length=255)
+
+
 class CheckInSerializer(serializers.Serializer):
     """Validates gate QR/reference check-in input."""
 
@@ -37,7 +54,7 @@ class BookingEventSummarySerializer(serializers.ModelSerializer):
 
 
 class BookingSerializer(serializers.ModelSerializer):
-    """Serializes booking records with event details, check-in status, and cancellability."""
+    """Serializes booking records with event details, payment IDs, check-in status, and cancellability."""
 
     event = BookingEventSummarySerializer(read_only=True)
     username = serializers.CharField(source="user.username", read_only=True)
@@ -61,6 +78,8 @@ class BookingSerializer(serializers.ModelSerializer):
             "status",
             "checked_in",
             "checked_in_at",
+            "payment_order_id",
+            "payment_id",
             "can_cancel",
         )
         read_only_fields = fields

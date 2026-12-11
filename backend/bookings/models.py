@@ -37,6 +37,8 @@ class Booking(models.Model):
     )
     checked_in = models.BooleanField(default=False)
     checked_in_at = models.DateTimeField(null=True, blank=True)
+    payment_order_id = models.CharField(max_length=100, blank=True, default="")
+    payment_id = models.CharField(max_length=100, blank=True, default="")
 
     class Meta:
         ordering = ["-booked_at", "-id"]
