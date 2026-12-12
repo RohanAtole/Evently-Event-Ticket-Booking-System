@@ -183,10 +183,10 @@ npm run build
 ## My AI Usage
 
 ### AI Tools Used
-- **Antigravity (Gemini 4 Hydrogen)** — used inside the IDE workspace for test-first design, implementation, debugging, and documentation.
+- **Gemini 4 Hydrogen** — used for test-first design, implementation, debugging, and documentation.
 
 ### How AI Was Used
-1. **Architecture & TDD Planning**: Used Antigravity to map the kata specifications into Django apps (`accounts`, `events`, `bookings`) and define strict Red–Green–Refactor test suites before writing models or views.
+1. **Architecture & TDD Planning**: the kata specifications into Django apps (`accounts`, `events`, `bookings`) and define strict Red–Green–Refactor test suites before writing models or views.
 2. **Backend Implementation**: Generated initial serializers, atomic service functions (`select_for_update()`), and pytest suites, while manually reviewing and tightening edge cases (strict integer/boolean validation, case-insensitive `event_code` uniqueness, and optional trailing slashes in Django URLs).
 3. **Frontend Design Translation**: Extracted the Evently color palette, typography, and component patterns from the provided Stitch HTML files and built modular React + Tailwind components, replacing broken external image links with local SVG editorial illustrations.
 4. **Live End-to-End Verification**: Ran headless Chrome automation via Puppeteer to verify every user and admin journey against the live Django + SQLite server with zero console errors and capture application screenshots.
